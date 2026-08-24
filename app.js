@@ -1,4 +1,4 @@
-// 115特教生行為事件紀錄系統 - Vue 3 核心邏輯 (含 8523984 密碼鎖與雙軌議題填寫)
+// 115特教生行為事件紀錄系統 - Vue 3 核心邏輯 (個案彙整欄位依最新截圖精確對齊: 事件主題/標題移至第 D 欄)
 
 const { createApp, ref, computed, onMounted, watch, nextTick } = Vue;
 
@@ -253,7 +253,7 @@ createApp({
     const formCommTarget = ref('母親');
     const formCommMethod = ref('電話訪問');
 
-    // 普特訪談欄位 (雙軌：選單 + 自訂空白框)
+    // 普特訪談欄位
     const formInterviewTargetSelect = ref('普通班導師');
     const formInterviewTargetCustom = ref('普通班導師');
 
@@ -263,7 +263,6 @@ createApp({
       }
     });
 
-    // 💡【新功能1】普特訪談議題雙軌填寫
     const formInterviewTopicSelect = ref('段考評量調整');
     const formInterviewTopicCustom = ref('段考評量調整');
 
@@ -622,7 +621,7 @@ createApp({
         const ok = await sendRecordToGoogleSheet(r);
         if (ok) successCount++;
       }
-      alert(`已成功批次發送 ${records.value.length} 筆紀錄至 Google 試算表！`);
+      alert(`已成功批次發送 ${records.value.length} 筆紀錄至 Google 試算表（個案彙整欄位已完全校正）！`);
       syncStatusMsg.value = '✅ 批次同步完成！';
     };
 
@@ -757,7 +756,7 @@ createApp({
       if (currentTab.value === 'dashboard') renderDashboardCharts();
     }, { deep: true });
 
-    // GAS 腳本
+    // 💡【最新版 GAS 腳本】強制將「個案彙整」工作頁欄位依最新截圖排列：[紀錄ID, 發生日期, 時間, 事件主題/標題, 紀錄類型, 訪談/聯繫對象, 處理狀態, 追蹤日期...]
     const gasScriptCode = `function doGet(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   
@@ -774,7 +773,7 @@ createApp({
     sheetRec.appendRow(expectedMainHeader);
     sheetRec.getRange(1, 1, 1, 19).setBackground("#e0e7ff").setFontWeight("bold");
   } else {
-    autoFixSheetHeader(sheetRec, expectedMainHeader, 8, "訪談/聯繫對象");
+    sheetRec.getRange(1, 1, 1, 19).setValues([expectedMainHeader]).setBackground("#e0e7ff").setFontWeight("bold");
   }
 
   var sheet = ss.getSheetByName("學生名冊");
@@ -806,19 +805,6 @@ createApp({
   
   return ContentService.createTextOutput(JSON.stringify(students))
     .setMimeType(ContentService.MimeType.JSON);
-}
-
-function autoFixSheetHeader(sheet, expectedHeader, targetColIndex, checkName) {
-  var lastCol = sheet.getLastColumn();
-  if (lastCol < 1) return;
-  var currentHeader = sheet.getRange(1, 1, 1, Math.max(lastCol, expectedHeader.length)).getValues()[0];
-  
-  if (currentHeader.indexOf(checkName) === -1) {
-    sheet.insertColumnBefore(targetColIndex);
-    sheet.getRange(1, 1, 1, expectedHeader.length).setValues([expectedHeader]).setBackground("#e0e7ff").setFontWeight("bold");
-  } else {
-    sheet.getRange(1, 1, 1, expectedHeader.length).setValues([expectedHeader]).setBackground("#e0e7ff").setFontWeight("bold");
-  }
 }
 
 function doPost(e) {
@@ -862,7 +848,7 @@ function doPost(e) {
     sheetRec.appendRow(expectedMainHeader);
     sheetRec.getRange(1, 1, 1, 19).setBackground("#e0e7ff").setFontWeight("bold");
   } else {
-    autoFixSheetHeader(sheetRec, expectedMainHeader, 8, "訪談/聯繫對象");
+    sheetRec.getRange(1, 1, 1, 19).setValues([expectedMainHeader]).setBackground("#e0e7ff").setFontWeight("bold");
   }
   
   var targetPersonVal = data.targetPerson || data.commTarget || data.interviewTarget || data.consultantName || '-';
@@ -891,10 +877,11 @@ function doPost(e) {
   
   sheetRec.appendRow(rowPayload);
 
+  // ⭐️ 2. 個案彙整工作頁表頭對照（對標最新截圖規格）
+  // A:紀錄ID | B:發生日期 | C:時間 | D:事件主題/標題 | E:紀錄類型 | F:訪談/聯繫對象 | G:處理狀態 | H:追蹤日期 | I:A前事 | J:B行為 | K:C處置 | L:F功能 | M:詳細內容 | N:存檔時間
   var expectedCaseHeader = [
-    "紀錄ID", "發生日期", "時間", "紀錄類型", "訪談/聯繫對象", "處理狀態", "追蹤日期", 
-    "事件主題/標題", "A前事與脈絡", "B行為與嚴重度", "C處置與結果", 
-    "F行為功能", "詳細內容與備註", "存檔時間"
+    "紀錄ID", "發生日期", "時間", "事件主題/標題", "紀錄類型", "訪談/聯繫對象", "處理狀態", "追蹤日期", 
+    "A前事與脈絡", "B行為與嚴重度", "C處置與結果", "F行為功能", "詳細內容與備註", "存檔時間"
   ];
 
   if (data.studentName) {
@@ -906,24 +893,25 @@ function doPost(e) {
       sheetCase.appendRow(expectedCaseHeader);
       sheetCase.getRange(1, 1, 1, 14).setBackground("#e0e7ff").setFontWeight("bold");
     } else {
-      autoFixSheetHeader(sheetCase, expectedCaseHeader, 5, "訪談/聯繫對象");
+      // ⭐️ 自動將舊表頭覆蓋更新為新排列順序
+      sheetCase.getRange(1, 1, 1, 14).setValues([expectedCaseHeader]).setBackground("#e0e7ff").setFontWeight("bold");
     }
     
     sheetCase.appendRow([
       data.id || '',
       data.date || '',
       data.time || '',
-      data.recordType || '',
-      targetPersonVal,
-      data.status || '',
-      data.followUpDate || '',
-      data.title || '',
-      data.antecedentNote || (data.antecedents || []).join('; '),
-      (data.behaviorNote || (data.behaviors || []).join('; ')) + (data.severity ? ' (' + data.severity + '⭐)' : ''),
-      data.consequenceNote || (data.consequences || []).join('; '),
-      (data.functionHypothesis || []).join('; '),
-      data.content || '',
-      data.createdAt || new Date().toISOString()
+      data.title || '', // ⭐️ D欄：事件主題/標題
+      data.recordType || '', // ⭐️ E欄：紀錄類型
+      targetPersonVal, // ⭐️ F欄：訪談/聯繫對象
+      data.status || '', // ⭐️ G欄：處理狀態
+      data.followUpDate || '', // ⭐️ H欄：追蹤日期
+      data.antecedentNote || (data.antecedents || []).join('; '), // ⭐️ I欄：A前事
+      (data.behaviorNote || (data.behaviors || []).join('; ')) + (data.severity ? ' (' + data.severity + '⭐)' : ''), // ⭐️ J欄：B行為
+      data.consequenceNote || (data.consequences || []).join('; '), // ⭐️ K欄：C處置
+      (data.functionHypothesis || []).join('; '), // ⭐️ L欄：F功能
+      data.content || '', // ⭐️ M欄：詳細內容與備註
+      data.createdAt || new Date().toISOString() // ⭐️ N欄：存檔時間
     ]);
   }
   
@@ -932,7 +920,7 @@ function doPost(e) {
 
     const copyGasCode = () => {
       navigator.clipboard.writeText(gasScriptCode);
-      alert('已成功複製「全自動表頭校正與防錯位版」Google Apps Script 腳本！');
+      alert('已成功複製最新版個案彙整欄位對齊之 Google Apps Script 腳本！');
     };
 
     const newTagName = ref('');
@@ -991,7 +979,6 @@ function doPost(e) {
     });
 
     return {
-      // 🔐 密碼與鎖定狀態
       isUnlocked,
       inputPassword,
       passwordErrorMsg,
@@ -1042,7 +1029,6 @@ function doPost(e) {
       formCommMethod,
       formInterviewTargetSelect,
       formInterviewTargetCustom,
-      // 💡 雙軌議題
       formInterviewTopicSelect,
       formInterviewTopicCustom,
       formConsultantName,
