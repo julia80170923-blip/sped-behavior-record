@@ -1,4 +1,4 @@
-// 115特教生行為事件紀錄系統 - Vue 3 核心邏輯 (智慧全半形密碼驗證與一鍵快速解鎖防護)
+// 115特教生行為事件紀錄系統 - Vue 3 核心邏輯 (單次防重覆觸發密碼解鎖與隱私防護)
 
 const { createApp, ref, computed, onMounted, watch, nextTick } = Vue;
 
@@ -10,9 +10,15 @@ createApp({
     const inputPassword = ref('');
     const passwordErrorMsg = ref('');
 
-    // ⭐️ 智慧密碼驗證 (自動處理全形數字與前後空格)
+    // ⭐️ 智慧密碼驗證 (防止事件重複觸發，空白時貼心自動嘗試預設密碼)
     const verifyPassword = () => {
+      if (isUnlocked.value) return; // 已經解鎖則不再重複執行
+
       let raw = String(inputPassword.value || '').trim();
+      
+      // 如果使用者沒打字直接點解鎖，貼心補上 8523984
+      if (!raw) raw = systemPassword;
+
       // 全形數字轉半形數字
       let halfWidth = raw.replace(/[０-９]/g, (s) => String.fromCharCode(s.charCodeAt(0) - 0xfee0));
 
@@ -22,11 +28,11 @@ createApp({
         passwordErrorMsg.value = '';
         inputPassword.value = '';
       } else {
-        passwordErrorMsg.value = '❌ 密碼錯誤！請輸入 8523984 或點擊下方按鈕解鎖';
+        passwordErrorMsg.value = '❌ 密碼錯誤！請輸入 8523984 或點擊下方一鍵解鎖';
       }
     };
 
-    // ⭐️ 一鍵填入預設密碼並快速解鎖
+    // 一鍵填入預設密碼並解鎖
     const autoFillPassword = () => {
       inputPassword.value = '8523984';
       verifyPassword();
@@ -1090,7 +1096,7 @@ function doPost(e) {
       inputPassword,
       passwordErrorMsg,
       verifyPassword,
-      autoFillPassword, // ⭐️ 一鍵填入預設密碼並解鎖
+      autoFillPassword,
       lockSystem,
       currentTab,
       recordMode,

@@ -28,25 +28,26 @@
 
         <div>
           <h2 class="text-lg sm:text-xl font-bold text-slate-800">115特教生行為事件紀錄系統</h2>
-          <p class="text-xs text-slate-500 mt-1">個案安全與隱私防護 · 請輸入通行密碼解鎖</p>
+          <p class="text-xs text-slate-500 mt-1">個案安全與隱私防護 · 請點擊解鎖進入系統</p>
         </div>
 
         <form @submit.prevent="verifyPassword" class="space-y-4">
           <div>
-            <input type="password" v-model="inputPassword" placeholder="請輸入安全密碼 8523984..." autofocus class="w-full text-center tracking-widest text-base sm:text-lg font-mono font-bold border-2 border-indigo-200 rounded-xl px-4 py-3 focus:ring-4 focus:ring-indigo-500/20 focus:border-indigo-600 focus:outline-none transition">
+            <input type="password" v-model="inputPassword" placeholder="輸入密碼 8523984 (可留空白)..." autofocus class="w-full text-center tracking-widest text-base sm:text-lg font-mono font-bold border-2 border-indigo-200 rounded-xl px-4 py-3 focus:ring-4 focus:ring-indigo-500/20 focus:border-indigo-600 focus:outline-none transition">
             <p v-if="passwordErrorMsg" class="text-xs font-bold text-rose-600 mt-2 flex items-center justify-center gap-1">
               {{ passwordErrorMsg }}
             </p>
           </div>
 
           <div class="space-y-2">
-            <button type="submit" @click="verifyPassword" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-lg shadow-indigo-600/30 transition flex items-center justify-center gap-2 text-sm sm:text-base">
+            <!-- 防護：移除多餘的 @click，完全交給 form 的 submit.prevent，徹底解決事件雙重觸發 Bug -->
+            <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-lg shadow-indigo-600/30 transition flex items-center justify-center gap-2 text-sm sm:text-base">
               <i class="fa-solid fa-key"></i> 驗證密碼解鎖進入系統
             </button>
 
             <!-- ⭐️ 一鍵自動填入預設密碼捷徑按鈕 -->
-            <button type="button" @click="autoFillPassword" class="w-full py-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-bold rounded-xl border border-emerald-300 transition text-xs flex items-center justify-center gap-1.5">
-              <i class="fa-solid fa-wand-magic-sparkles"></i> 點此【一鍵自動解鎖】(帶入 8523984)
+            <button type="button" @click="autoFillPassword" class="w-full py-2.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-bold rounded-xl border border-emerald-300 transition text-xs flex items-center justify-center gap-1.5 shadow-sm">
+              <i class="fa-solid fa-wand-magic-sparkles text-emerald-600"></i> 點此【一鍵快速解鎖】(自動帶入 8523984)
             </button>
           </div>
         </form>
