@@ -12,8 +12,8 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <!-- Custom Styles -->
-  <link rel="stylesheet" href="styles.css">
+  <!-- Custom Styles (帶版本號強制清除瀏覽器快取) -->
+  <link rel="stylesheet" href="styles.css?v=1.0.3">
 </head>
 <body class="bg-slate-100 min-h-screen text-slate-800 relative">
   <div id="app">
@@ -867,7 +867,7 @@
           </div>
         </div>
 
-        <!-- 學生名冊表格 (新增個管教師欄位) -->
+        <!-- 學生名冊表格 (包含個管教師欄位⭐️) -->
         <div class="bg-white rounded-xl shadow-md border border-slate-200 p-4 sm:p-6 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-200 pb-3 gap-2">
             <div>
@@ -981,7 +981,7 @@
 
   </div>
 
-  <!-- 系統核心 Vue 腳本 -->
-  <script src="app.js"></script>
+  <!-- 系統核心 Vue 腳本 (帶版本號打破瀏覽器快取⭐️) -->
+  <script src="app.js?v=1.0.3"></script>
 </body>
 </html>

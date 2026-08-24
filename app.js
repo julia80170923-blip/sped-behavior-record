@@ -1,4 +1,4 @@
-// 115特教生行為事件紀錄系統 - Vue 3 核心邏輯 (包含新增【個管教師】欄位連動 Google 試算表【學生名冊】工作頁第 8 欄 H欄)
+// 115特教生行為事件紀錄系統 - Vue 3 核心邏輯 (極速自動校正學生名冊【個管教師】第8欄 H欄表頭與快取防護)
 
 const { createApp, ref, computed, onMounted, watch, nextTick } = Vue;
 
@@ -131,12 +131,6 @@ createApp({
     const newStuCalming = ref('');
     const newStuReinforcer = ref('');
     const newStuContact = ref('');
-
-    const showEditTemplateModal = ref(false);
-    const editTplId = ref(null);
-    const editTplName = ref('');
-    const editTplCategory = ref('親師溝通');
-    const editTplText = ref('');
 
     // 持久化保存
     watch(students, (val) => localStorage.setItem('sped_students', JSON.stringify(val)), { deep: true });
@@ -827,10 +821,23 @@ createApp({
       if (currentTab.value === 'dashboard') renderDashboardCharts();
     }, { deep: true });
 
-    // 💡【最新版 8欄學生名冊與15欄個案彙整 GAS 腳本】: 【學生名冊】第 8 欄(H欄) 為【個管教師】
-    const gasScriptCode = `function doGet(e) {
+    // 💡【最新版 GAS 腳本】: 無條件強制把【學生名冊】第 1 列設為 8 欄 (含個管教師)！
+    const gasScriptCode = `function fixStudentSheetHeader() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var expectedStuHeader = ["座號", "姓名", "障礙類別", "IEP行為目標", "冷靜調節策略", "偏好增強物", "備註聯絡資訊", "個管教師"];
+  var sheet = ss.getSheetByName("學生名冊");
+  if (!sheet) {
+    sheet = ss.insertSheet("學生名冊");
+  }
+  sheet.getRange(1, 1, 1, 8).setValues([expectedStuHeader]).setBackground("#e0e7ff").setFontWeight("bold");
+}
+
+function doGet(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   
+  // ⭐️ 每次連線無條件確保【學生名冊】第1列表頭具備「個管教師」(第8欄)
+  fixStudentSheetHeader();
+
   if (e && e.parameter && e.parameter.action === 'GET_CASE_RECORDS' && e.parameter.studentTab) {
     var tabName = e.parameter.studentTab;
     var targetSheet = ss.getSheetByName(tabName);
@@ -868,17 +875,8 @@ createApp({
       .setMimeType(ContentService.MimeType.JSON);
   }
 
-  // ⭐️ 讀取【學生名冊】(含第 8 欄: 個管教師)
-  var expectedStuHeader = ["座號", "姓名", "障礙類別", "IEP行為目標", "冷靜調節策略", "偏好增強物", "備註聯絡資訊", "個管教師"];
+  // 回傳【學生名冊】資料
   var sheet = ss.getSheetByName("學生名冊");
-  if (!sheet) {
-    sheet = ss.insertSheet("學生名冊");
-    sheet.appendRow(expectedStuHeader);
-    sheet.getRange(1, 1, 1, 8).setBackground("#e0e7ff").setFontWeight("bold");
-  } else {
-    sheet.getRange(1, 1, 1, 8).setValues([expectedStuHeader]).setBackground("#e0e7ff").setFontWeight("bold");
-  }
-  
   var data = sheet.getDataRange().getValues();
   var students = [];
   
@@ -910,17 +908,10 @@ function doPost(e) {
   
   try { postData = JSON.parse(e.postData.contents); } catch(err) { postData = {}; }
   
-  // ⭐️ 新增學生寫入【學生名冊】第 8 欄 (個管教師)
+  fixStudentSheetHeader();
+
   if (postData.action === 'ADD_STUDENT' && postData.student) {
-    var expectedStuHeader = ["座號", "姓名", "障礙類別", "IEP行為目標", "冷靜調節策略", "偏好增強物", "備註聯絡資訊", "個管教師"];
     var sheetStu = ss.getSheetByName("學生名冊");
-    if (!sheetStu) {
-      sheetStu = ss.insertSheet("學生名冊");
-      sheetStu.appendRow(expectedStuHeader);
-      sheetStu.getRange(1, 1, 1, 8).setBackground("#e0e7ff").setFontWeight("bold");
-    } else {
-      sheetStu.getRange(1, 1, 1, 8).setValues([expectedStuHeader]).setBackground("#e0e7ff").setFontWeight("bold");
-    }
     var stu = postData.student;
     sheetStu.appendRow([
       stu.seatNumber || '',
@@ -1020,7 +1011,7 @@ function doPost(e) {
 
     const copyGasCode = () => {
       navigator.clipboard.writeText(gasScriptCode);
-      alert('已成功複製支援「個管教師」與個案對齊之 Apps Script 腳本！');
+      alert('已成功複製「全自動強制校正學生名冊個管教師第8欄」 Apps Script 腳本！');
     };
 
     const newTagName = ref('');
