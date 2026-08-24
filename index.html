@@ -2,8 +2,8 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>115特教生行為事件紀錄系統</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>115特教生行為事件紀錄系統 - 自適應雲端版</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Vue 3 -->
@@ -20,67 +20,74 @@
 
     <!-- 🔐 系統網站存取防護全螢幕 Modal (密碼：8523984) -->
     <div v-if="!isUnlocked" class="fixed inset-0 bg-slate-900/90 backdrop-blur-md z-[100] flex items-center justify-center p-4">
-      <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full border border-slate-200 overflow-hidden p-8 space-y-6 text-center animate-fade-in">
+      <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full border border-slate-200 overflow-hidden p-6 sm:p-8 space-y-6 text-center animate-fade-in">
         
         <div class="w-16 h-16 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-3xl font-bold mx-auto shadow-lg shadow-indigo-500/30">
           <i class="fa-solid fa-lock"></i>
         </div>
 
         <div>
-          <h2 class="text-xl font-bold text-slate-800">115特教生行為事件紀錄系統</h2>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-800">115特教生行為事件紀錄系統</h2>
           <p class="text-xs text-slate-500 mt-1">個案安全與隱私防護 · 請輸入通行密碼解鎖</p>
         </div>
 
         <form @submit.prevent="verifyPassword" class="space-y-4">
           <div>
-            <input type="password" v-model="inputPassword" placeholder="請輸入 7 位數安全密碼..." autofocus class="w-full text-center tracking-widest text-lg font-mono font-bold border-2 border-indigo-200 rounded-xl px-4 py-3 focus:ring-4 focus:ring-indigo-500/20 focus:border-indigo-600 focus:outline-none transition">
+            <input type="password" v-model="inputPassword" placeholder="請輸入 7 位數安全密碼..." autofocus class="w-full text-center tracking-widest text-base sm:text-lg font-mono font-bold border-2 border-indigo-200 rounded-xl px-4 py-3 focus:ring-4 focus:ring-indigo-500/20 focus:border-indigo-600 focus:outline-none transition">
             <p v-if="passwordErrorMsg" class="text-xs font-bold text-rose-600 mt-2 flex items-center justify-center gap-1">
               {{ passwordErrorMsg }}
             </p>
           </div>
 
-          <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-lg shadow-indigo-600/30 transition flex items-center justify-center gap-2">
+          <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-lg shadow-indigo-600/30 transition flex items-center justify-center gap-2 text-sm sm:text-base">
             <i class="fa-solid fa-key"></i> 驗證密碼解鎖進入系統
           </button>
         </form>
 
         <p class="text-[11px] text-slate-400">
-          🔒 本系統含有個案隱私資訊，離開座位時請點擊「鎖定系統」
+          🔒 本系統含有個案隱私資訊，離開座位時請點擊「鎖定」
         </p>
 
       </div>
     </div>
 
-    <!-- 頂部主導覽列 -->
+    <!-- 頂部自適應主導覽列 -->
     <header class="bg-theme-navy text-white shadow-lg sticky top-0 z-50">
-      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-        <div class="flex items-center space-x-3">
-          <div class="w-10 h-10 rounded-lg bg-indigo-500 flex items-center justify-center text-white text-xl font-bold shadow-md">
-            <i class="fa-solid fa-user-shield"></i>
+      <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-2.5">
+            <div class="w-9 h-9 rounded-lg bg-indigo-500 flex items-center justify-center text-white text-lg font-bold shadow-md shrink-0">
+              <i class="fa-solid fa-user-shield"></i>
+            </div>
+            <div>
+              <h1 class="text-base sm:text-xl font-bold tracking-wide leading-tight">115特教生行為事件紀錄系統</h1>
+              <p class="text-[10px] sm:text-xs text-indigo-200">Google Sheet 雲端整合 · 自適應跨平台版</p>
+            </div>
           </div>
-          <div>
-            <h1 class="text-xl font-bold tracking-wide">115特教生行為事件紀錄系統</h1>
-            <p class="text-xs text-indigo-200">Google Sheet 雲端整合 · 特教學生輔導與 ABC 行為追蹤</p>
-          </div>
+
+          <!-- 手機版右側鎖定快捷鈕 -->
+          <button @click="lockSystem" title="鎖定系統" class="md:hidden px-2.5 py-1.5 rounded-lg bg-rose-600/80 hover:bg-rose-600 text-white text-xs font-bold transition flex items-center gap-1 shrink-0">
+            <i class="fa-solid fa-lock"></i> 鎖定
+          </button>
         </div>
 
-        <!-- 4 大 Nav 分頁 Tabs + 鎖定按鈕 -->
-        <nav class="flex flex-wrap items-center gap-1">
-          <button @click="currentTab = 'add'" :class="currentTab === 'add' ? 'bg-indigo-600 text-white shadow' : 'text-indigo-100 hover:bg-indigo-800/60'" class="px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2">
+        <!-- 4 大 Nav 分頁 Tabs 自適應列 -->
+        <nav class="flex items-center gap-1 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
+          <button @click="currentTab = 'add'" :class="currentTab === 'add' ? 'bg-indigo-600 text-white shadow' : 'text-indigo-100 hover:bg-indigo-800/60'" class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 shrink-0">
             <i class="fa-solid fa-pen-to-square"></i> 新增紀錄
           </button>
-          <button @click="currentTab = 'search'" :class="currentTab === 'search' ? 'bg-indigo-600 text-white shadow' : 'text-indigo-100 hover:bg-indigo-800/60'" class="px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2">
+          <button @click="currentTab = 'search'" :class="currentTab === 'search' ? 'bg-indigo-600 text-white shadow' : 'text-indigo-100 hover:bg-indigo-800/60'" class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 shrink-0">
             <i class="fa-solid fa-magnifying-glass"></i> 事務查詢
           </button>
-          <button @click="currentTab = 'dashboard'" :class="currentTab === 'dashboard' ? 'bg-indigo-600 text-white shadow' : 'text-indigo-100 hover:bg-indigo-800/60'" class="px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2">
+          <button @click="currentTab = 'dashboard'" :class="currentTab === 'dashboard' ? 'bg-indigo-600 text-white shadow' : 'text-indigo-100 hover:bg-indigo-800/60'" class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 shrink-0">
             <i class="fa-solid fa-chart-pie"></i> 統計儀表板
           </button>
-          <button @click="currentTab = 'settings'" :class="currentTab === 'settings' ? 'bg-indigo-600 text-white shadow' : 'text-indigo-100 hover:bg-indigo-800/60'" class="px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2">
+          <button @click="currentTab = 'settings'" :class="currentTab === 'settings' ? 'bg-indigo-600 text-white shadow' : 'text-indigo-100 hover:bg-indigo-800/60'" class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 shrink-0">
             <i class="fa-solid fa-gears"></i> 系統設定
           </button>
 
-          <!-- 🔒 鎖定按鈕 -->
-          <button @click="lockSystem" title="鎖定系統" class="px-3 py-2 rounded-lg bg-rose-600/80 hover:bg-rose-600 text-white text-xs font-bold transition flex items-center gap-1 ml-2">
+          <!-- 桌機版鎖定按鈕 -->
+          <button @click="lockSystem" title="鎖定系統" class="hidden md:flex px-3 py-2 rounded-lg bg-rose-600/80 hover:bg-rose-600 text-white text-xs font-bold transition items-center gap-1 ml-2 shrink-0">
             <i class="fa-solid fa-lock"></i> 鎖定
           </button>
         </nav>
@@ -88,47 +95,47 @@
     </header>
 
     <!-- 全域同步狀態浮動提示 -->
-    <div v-if="syncStatusMsg" class="bg-indigo-600 text-white text-xs font-bold py-2 px-4 text-center sticky top-16 z-40 shadow-md flex items-center justify-center gap-2">
+    <div v-if="syncStatusMsg" class="bg-indigo-600 text-white text-xs font-bold py-2 px-4 text-center sticky top-14 sm:top-16 z-40 shadow-md flex items-center justify-center gap-2">
       <i class="fa-solid fa-cloud-arrow-up animate-bounce"></i> {{ syncStatusMsg }}
     </div>
 
     <!-- 主要內容區 (解鎖後顯示) -->
-    <main v-if="isUnlocked" class="max-w-7xl mx-auto px-4 py-6">
+    <main v-if="isUnlocked" class="max-w-7xl mx-auto px-2.5 sm:px-4 py-4 sm:py-6">
 
-      <!-- ================= 頁面 1: 新增紀錄 (登錄事務/ABC/親師溝通/普特訪談/情巡諮詢) ================= -->
-      <div v-if="currentTab === 'add'" class="space-y-6">
+      <!-- ================= 頁面 1: 新增紀錄 ================= -->
+      <div v-if="currentTab === 'add'" class="space-y-4 sm:space-y-6">
         <div class="bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden">
           
-          <!-- 4 大模式切換 Banner -->
-          <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <!-- 4 大模式切換 Banner 自適應 -->
+          <div class="bg-slate-50 px-4 sm:px-6 py-3.5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div class="flex items-center space-x-2">
-              <span class="w-3 h-3 rounded-full bg-indigo-600"></span>
-              <h2 class="text-lg font-bold text-slate-800">
+              <span class="w-3 h-3 rounded-full bg-indigo-600 shrink-0"></span>
+              <h2 class="text-base sm:text-lg font-bold text-slate-800">
                 {{ editingRecordId ? '編輯輔導紀錄' : '登錄特教與班務輔導歷程紀錄' }}
               </h2>
             </div>
 
-            <!-- 4 大特教專業模式 Tabs 切換鈕 -->
-            <div class="flex flex-wrap bg-slate-200 p-1 rounded-xl gap-1">
-              <button @click="recordMode = 'ABC'" :class="recordMode === 'ABC' ? 'bg-indigo-600 text-white shadow' : 'text-slate-700 hover:bg-slate-300/60'" class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1">
-                <i class="fa-solid fa-bolt"></i> ⚡ ABC 行為分析
+            <!-- 4 大模式 Tabs 自適應網格 -->
+            <div class="grid grid-cols-2 sm:flex bg-slate-200 p-1 rounded-xl gap-1">
+              <button @click="recordMode = 'ABC'" :class="recordMode === 'ABC' ? 'bg-indigo-600 text-white shadow' : 'text-slate-700 hover:bg-slate-300/60'" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1">
+                <i class="fa-solid fa-bolt"></i> ⚡ ABC 分析
               </button>
-              <button @click="recordMode = 'COMM'" :class="recordMode === 'COMM' ? 'bg-indigo-600 text-white shadow' : 'text-slate-700 hover:bg-slate-300/60'" class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1">
+              <button @click="recordMode = 'COMM'" :class="recordMode === 'COMM' ? 'bg-indigo-600 text-white shadow' : 'text-slate-700 hover:bg-slate-300/60'" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1">
                 <i class="fa-solid fa-phone"></i> 📞 親師溝通
               </button>
-              <button @click="recordMode = 'INTERVIEW'" :class="recordMode === 'INTERVIEW' ? 'bg-indigo-600 text-white shadow' : 'text-slate-700 hover:bg-slate-300/60'" class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1">
+              <button @click="recordMode = 'INTERVIEW'" :class="recordMode === 'INTERVIEW' ? 'bg-indigo-600 text-white shadow' : 'text-slate-700 hover:bg-slate-300/60'" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1">
                 <i class="fa-solid fa-users"></i> 🏫 普特訪談
               </button>
-              <button @click="recordMode = 'CONSULT'" :class="recordMode === 'CONSULT' ? 'bg-indigo-600 text-white shadow' : 'text-slate-700 hover:bg-slate-300/60'" class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1">
+              <button @click="recordMode = 'CONSULT'" :class="recordMode === 'CONSULT' ? 'bg-indigo-600 text-white shadow' : 'text-slate-700 hover:bg-slate-300/60'" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1">
                 <i class="fa-solid fa-user-doctor"></i> 🩺 情巡諮詢
               </button>
             </div>
           </div>
 
-          <div class="p-6 space-y-6">
+          <div class="p-4 sm:p-6 space-y-4 sm:space-y-6">
 
-            <!-- 通用基本資訊表單網格 -->
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <!-- 通用基本資訊表單自適應網格 (1欄 -> 2欄 -> 4欄) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
               <div>
                 <label class="block text-xs font-bold text-slate-600 mb-1">
                   1. 日期 <span class="text-red-500">*</span>
@@ -166,11 +173,11 @@
             </div>
 
             <!-- 模式 2: 📞 親師溝通 -->
-            <div v-if="recordMode === 'COMM'" class="bg-blue-50/60 border border-blue-200 rounded-xl p-5 space-y-4">
-              <h3 class="text-sm font-bold text-blue-900 flex items-center gap-2 border-b border-blue-200 pb-2">
+            <div v-if="recordMode === 'COMM'" class="bg-blue-50/60 border border-blue-200 rounded-xl p-4 sm:p-5 space-y-3 sm:space-y-4">
+              <h3 class="text-xs sm:text-sm font-bold text-blue-900 flex items-center gap-2 border-b border-blue-200 pb-2">
                 <i class="fa-solid fa-phone text-blue-600"></i> 親師溝通專用細節
               </h3>
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                 <div>
                   <label class="block text-xs font-bold text-slate-700 mb-1">聯繫對象</label>
                   <select v-model="formCommTarget" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold bg-white">
@@ -213,44 +220,44 @@
               </div>
             </div>
 
-            <!-- 模式 3: 🏫 普特訪談 (💡 支援訪談議題雙軌填寫) -->
-            <div v-if="recordMode === 'INTERVIEW'" class="bg-purple-50/60 border border-purple-200 rounded-xl p-5 space-y-4">
-              <h3 class="text-sm font-bold text-purple-900 flex items-center gap-2 border-b border-purple-200 pb-2">
+            <!-- 模式 3: 🏫 普特訪談 (雙軌自適應) -->
+            <div v-if="recordMode === 'INTERVIEW'" class="bg-purple-50/60 border border-purple-200 rounded-xl p-4 sm:p-5 space-y-3 sm:space-y-4">
+              <h3 class="text-xs sm:text-sm font-bold text-purple-900 flex items-center gap-2 border-b border-purple-200 pb-2">
                 <i class="fa-solid fa-users text-purple-600"></i> 普通班與特教教師協作訪談細節
               </h3>
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                 
-                <!-- 💡 雙軌議題：選單 + 自訂空白打字框 -->
+                <!-- 雙軌議題 -->
                 <div>
                   <label class="block text-xs font-bold text-purple-900 mb-1">
-                    📌 訪談議題 / 焦點 (選單選擇或自行填寫)
+                    📌 訪談議題 / 焦點 (選單或打字)
                   </label>
-                  <div class="flex items-center space-x-2">
-                    <select v-model="formInterviewTopicSelect" class="w-1/3 border border-purple-300 rounded-lg px-2 py-2 text-xs font-bold bg-white text-purple-900 focus:ring-2 focus:ring-purple-500">
-                      <option value="段考評量調整">段考評量調整</option>
-                      <option value="課業與作業簡化調整">課業作業簡化</option>
-                      <option value="班級同儕適應與社交支持">同儕適應社交</option>
-                      <option value="教室情緒冷靜角與約定策略">情緒冷靜策略</option>
-                      <option value="自訂">自訂 / 空白填寫</option>
+                  <div class="flex items-center space-x-1.5">
+                    <select v-model="formInterviewTopicSelect" class="w-2/5 border border-purple-300 rounded-lg px-2 py-2 text-xs font-bold bg-white text-purple-900 focus:ring-2 focus:ring-purple-500">
+                      <option value="段考評量調整">段考評量</option>
+                      <option value="課業與作業簡化調整">課業簡化</option>
+                      <option value="班級同儕適應與社交支持">同儕社交</option>
+                      <option value="教室情緒冷靜角與約定策略">冷靜策略</option>
+                      <option value="自訂">自訂</option>
                     </select>
 
-                    <input type="text" v-model="formInterviewTopicCustom" placeholder="亦可自由手動填寫訪談焦點..." class="w-2/3 border border-purple-300 rounded-lg px-3 py-2 text-xs font-bold bg-white focus:ring-2 focus:ring-purple-500">
+                    <input type="text" v-model="formInterviewTopicCustom" placeholder="亦可自由手動填寫..." class="w-3/5 border border-purple-300 rounded-lg px-3 py-2 text-xs font-bold bg-white focus:ring-2 focus:ring-purple-500">
                   </div>
                 </div>
 
                 <div>
                   <label class="block text-xs font-bold text-purple-900 mb-1">
-                    👥 訪談對象 (選單選擇或自行填寫)
+                    👥 訪談對象 (選單或打字)
                   </label>
-                  <div class="flex items-center space-x-2">
-                    <select v-model="formInterviewTargetSelect" class="w-1/3 border border-purple-300 rounded-lg px-2 py-2 text-xs font-bold bg-white text-purple-900 focus:ring-2 focus:ring-purple-500">
-                      <option value="普通班導師">普通班導師</option>
+                  <div class="flex items-center space-x-1.5">
+                    <select v-model="formInterviewTargetSelect" class="w-2/5 border border-purple-300 rounded-lg px-2 py-2 text-xs font-bold bg-white text-purple-900 focus:ring-2 focus:ring-purple-500">
+                      <option value="普通班導師">導師</option>
                       <option value="任課老師">任課老師</option>
-                      <option value="特教助理員">特教助理員</option>
-                      <option value="自訂">自訂 / 手動填寫</option>
+                      <option value="特教助理員">助理員</option>
+                      <option value="自訂">自訂</option>
                     </select>
 
-                    <input type="text" v-model="formInterviewTargetCustom" placeholder="可自行補充訪談對象姓名..." class="w-2/3 border border-purple-300 rounded-lg px-3 py-2 text-xs font-bold bg-white focus:ring-2 focus:ring-purple-500">
+                    <input type="text" v-model="formInterviewTargetCustom" placeholder="填寫對象姓名..." class="w-3/5 border border-purple-300 rounded-lg px-3 py-2 text-xs font-bold bg-white focus:ring-2 focus:ring-purple-500">
                   </div>
                 </div>
 
@@ -277,24 +284,24 @@
             </div>
 
             <!-- 模式 4: 🩺 情巡諮詢 -->
-            <div v-if="recordMode === 'CONSULT'" class="bg-rose-50/60 border border-rose-200 rounded-xl p-5 space-y-4">
-              <h3 class="text-sm font-bold text-rose-900 flex items-center gap-2 border-b border-rose-200 pb-2">
+            <div v-if="recordMode === 'CONSULT'" class="bg-rose-50/60 border border-rose-200 rounded-xl p-4 sm:p-5 space-y-3 sm:space-y-4">
+              <h3 class="text-xs sm:text-sm font-bold text-rose-900 flex items-center gap-2 border-b border-rose-200 pb-2">
                 <i class="fa-solid fa-user-doctor text-rose-600"></i> 情緒行為巡迴輔導教師諮詢細節
               </h3>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div>
                   <label class="block text-xs font-bold text-slate-700 mb-1">情巡輔導教師姓名</label>
                   <input type="text" v-model="formConsultantName" placeholder="例如: 張巡輔老師" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold bg-white">
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-slate-700 mb-1">諮詢焦點問題</label>
-                  <input type="text" v-model="formConsultFocus" placeholder="例如: 危機行為處置與正向行為支持(PBS)計畫" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold bg-white">
+                  <input type="text" v-model="formConsultFocus" placeholder="例如: 危機行為處置與正向行為支持計畫" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold bg-white">
                 </div>
               </div>
             </div>
 
-            <!-- 狀態與追蹤日區塊 -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- 狀態與追蹤日區塊 (自適應 1欄 -> 3欄) -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
               <div>
                 <label class="block text-xs font-bold text-slate-600 mb-1">4. 處理狀態 <span class="text-red-500">*</span></label>
                 <select v-model="formStatus" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-indigo-500 focus:outline-none">
@@ -314,11 +321,11 @@
 
               <div>
                 <label class="block text-xs font-bold text-slate-600 mb-1">5. 事務分類 (Tag 多選) <span class="text-red-500">*</span></label>
-                <div class="flex flex-wrap gap-2 pt-1">
+                <div class="flex flex-wrap gap-1.5 pt-1">
                   <span v-for="t in tags" :key="t.id"
                         @click.stop.prevent="toggleTag(t.name)"
                         :style="{ backgroundColor: formSelectedTags.includes(t.name) ? t.color : '#f1f5f9', color: formSelectedTags.includes(t.name) ? '#ffffff' : '#475569' }"
-                        class="chip-btn px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 border border-slate-200 cursor-pointer select-none">
+                        class="chip-btn px-2.5 py-1 rounded-full text-xs font-bold flex items-center gap-1 border border-slate-200 cursor-pointer select-none">
                     <i class="fa-solid fa-tag text-[10px]"></i> {{ t.name }}
                   </span>
                 </div>
@@ -326,141 +333,136 @@
             </div>
 
             <!-- 特教生 ABC 行為功能分析表格 -->
-            <div v-if="recordMode === 'ABC'" class="bg-slate-50 border-2 border-indigo-200 rounded-xl p-5 space-y-5">
-              <div class="flex items-center justify-between border-b border-indigo-200 pb-3">
-                <h3 class="text-sm font-bold text-indigo-900 flex items-center gap-2">
-                  <i class="fa-solid fa-table-cells-large text-indigo-600 text-lg"></i>
-                  特教生 ABC 行為功能分析表格 (點擊按鈕 100% 自動填入下方文字框 ✨)
+            <div v-if="recordMode === 'ABC'" class="bg-slate-50 border-2 border-indigo-200 rounded-xl p-4 sm:p-5 space-y-4 sm:space-y-5">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-indigo-200 pb-2.5 gap-2">
+                <h3 class="text-xs sm:text-sm font-bold text-indigo-900 flex items-center gap-2">
+                  <i class="fa-solid fa-table-cells-large text-indigo-600 text-base sm:text-lg"></i>
+                  ABC 行為功能分析表格 (點擊標籤 100% 自動填入 ✨)
                 </h3>
-                <span class="text-xs text-indigo-700 bg-indigo-100 px-2.5 py-1 rounded font-bold">點選標籤即可自動組合寫入下方欄位</span>
+                <span class="text-[11px] text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded font-bold w-fit">點選標籤即可自動寫入欄位</span>
               </div>
 
-              <!-- 🅰️ 前事 (Antecedent - A) -->
-              <div class="bg-white p-4 rounded-xl border border-blue-200 space-y-4">
+              <!-- 前事 A -->
+              <div class="bg-white p-3.5 sm:p-4 rounded-xl border border-blue-200 space-y-3">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-                  <span class="font-bold text-xs text-blue-900 flex items-center gap-1.5">
-                    <span class="bg-blue-600 text-white px-2 py-0.5 rounded text-xs">A</span> 前事 (Antecedent) - 立即前事點選
+                  <span class="font-bold text-xs text-blue-900 flex items-center gap-1">
+                    <span class="bg-blue-600 text-white px-2 py-0.5 rounded text-xs">A</span> 前事 (Antecedent)
                   </span>
-                  <span class="text-[11px] text-blue-600 font-semibold">點選後自動組合填入下方前事脈絡框</span>
                 </div>
 
                 <div>
-                  <label class="block text-[11px] font-bold text-slate-600 mb-1.5">📍 發生地點 (Location)</label>
-                  <div class="flex flex-wrap gap-2">
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">📍 發生地點</label>
+                  <div class="flex flex-wrap gap-1.5">
                     <button v-for="item in presetLocations" :key="item" type="button"
                             @click="toggleChip(formLocations, item, 'A')"
-                            :class="formLocations.includes(item) ? 'bg-blue-600 text-white shadow ring-2 ring-blue-400' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
-                            class="px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer select-none">
+                            :class="formLocations.includes(item) ? 'bg-blue-600 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
+                            class="px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer select-none">
                       {{ item }}
                     </button>
                   </div>
                 </div>
 
                 <div>
-                  <label class="block text-[11px] font-bold text-slate-600 mb-1.5">📖 當前情境 (Context)</label>
-                  <div class="flex flex-wrap gap-2">
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">📖 當前情境</label>
+                  <div class="flex flex-wrap gap-1.5">
                     <button v-for="item in presetContexts" :key="item" type="button"
                             @click="toggleChip(formContexts, item, 'A')"
-                            :class="formContexts.includes(item) ? 'bg-sky-600 text-white shadow ring-2 ring-sky-400' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
-                            class="px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer select-none">
+                            :class="formContexts.includes(item) ? 'bg-sky-600 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
+                            class="px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer select-none">
                       {{ item }}
                     </button>
                   </div>
                 </div>
 
                 <div>
-                  <label class="block text-[11px] font-bold text-slate-600 mb-1.5">⚡ 立即觸發事件 (Event / Trigger)</label>
-                  <div class="flex flex-wrap gap-2">
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">⚡ 觸發事件</label>
+                  <div class="flex flex-wrap gap-1.5">
                     <button v-for="item in presetEvents" :key="item" type="button"
                             @click="toggleChip(formEvents, item, 'A')"
-                            :class="formEvents.includes(item) ? 'bg-indigo-600 text-white shadow ring-2 ring-indigo-400' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
-                            class="px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer select-none">
+                            :class="formEvents.includes(item) ? 'bg-indigo-600 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
+                            class="px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer select-none">
                       {{ item }}
                     </button>
                   </div>
                 </div>
 
                 <div>
-                  <label class="block text-[11px] font-bold text-blue-800 mb-1">前事詳細說明 (點擊上方按鈕自動填入，亦可自由修改)：</label>
-                  <input type="text" v-model="formAntecedentNote" placeholder="點擊上方按鈕自動組合填入，亦可補充文字..." class="w-full border border-blue-300 rounded-md px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 font-medium bg-blue-50/20">
+                  <input type="text" v-model="formAntecedentNote" placeholder="點擊上方按鈕自動填入，亦可補充文字..." class="w-full border border-blue-300 rounded-md px-3 py-1.5 text-xs font-medium bg-blue-50/20">
                 </div>
               </div>
 
-              <!-- 🅱️ 行為 (Behavior - B) -->
-              <div class="bg-white p-4 rounded-xl border border-rose-200 space-y-3">
+              <!-- 行為 B -->
+              <div class="bg-white p-3.5 sm:p-4 rounded-xl border border-rose-200 space-y-3">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-2">
                   <label class="block text-xs font-bold text-slate-700">
                     <span class="bg-rose-600 text-white px-2 py-0.5 rounded text-xs mr-1">B</span> 行為表現 (Behavior)
                   </label>
-                  <span class="text-[11px] text-rose-600 font-semibold">點選後自動填入下方行為描述框</span>
                 </div>
 
-                <div class="flex flex-wrap gap-2 mb-2">
+                <div class="flex flex-wrap gap-1.5">
                   <button v-for="item in presetBehaviors" :key="item" type="button"
                           @click="toggleChip(formBehaviors, item, 'B')"
-                          :class="formBehaviors.includes(item) ? 'bg-rose-600 text-white shadow ring-2 ring-rose-400' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
-                          class="px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer select-none">
+                          :class="formBehaviors.includes(item) ? 'bg-rose-600 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
+                          class="px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer select-none">
                     {{ item }}
                   </button>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-3 rounded-lg border border-slate-100">
-                  <div class="flex items-center gap-3">
-                    <span class="text-xs font-bold text-slate-700">嚴重程度：</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-slate-700">嚴重度：</span>
                     <div class="flex items-center space-x-1">
                       <i v-for="n in 5" :key="n"
                          @click="formSeverity = n"
                          :class="n <= formSeverity ? 'fa-solid fa-star filled' : 'fa-regular fa-star'"
                          class="star-rating cursor-pointer"></i>
-                      <span class="text-xs font-bold text-amber-600 ml-2">({{ formSeverity }} 級)</span>
+                      <span class="text-xs font-bold text-amber-600 ml-1">({{ formSeverity }}級)</span>
                     </div>
                   </div>
-                  <div class="flex items-center gap-3">
-                    <span class="text-xs font-bold text-slate-700">持續時間 (分鐘)：</span>
-                    <input type="number" v-model="formDuration" min="1" max="180" class="w-20 border border-slate-300 rounded px-2 py-1 text-xs text-center font-bold">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-slate-700">持續時間：</span>
+                    <input type="number" v-model="formDuration" min="1" max="180" class="w-16 border border-slate-300 rounded px-2 py-1 text-xs text-center font-bold">
+                    <span class="text-xs text-slate-500">分鐘</span>
                   </div>
                 </div>
 
                 <div>
-                  <label class="block text-[11px] font-bold text-rose-800 mb-1">具體行為表現描述 (點擊上方按鈕自動填入)：</label>
-                  <input type="text" v-model="formBehaviorNote" placeholder="點擊上方按鈕自動填入，亦可補充文字..." class="w-full border border-rose-300 rounded-md px-3 py-2 text-xs focus:ring-2 focus:ring-rose-500 font-medium bg-rose-50/20">
+                  <input type="text" v-model="formBehaviorNote" placeholder="點擊上方按鈕自動填入..." class="w-full border border-rose-300 rounded-md px-3 py-1.5 text-xs font-medium bg-rose-50/20">
                 </div>
               </div>
 
-              <!-- 🅒 後果 (Consequence - C) -->
-              <div class="bg-white p-4 rounded-xl border border-emerald-200 space-y-3">
+              <!-- 後果 C -->
+              <div class="bg-white p-3.5 sm:p-4 rounded-xl border border-emerald-200 space-y-3">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-2">
                   <label class="block text-xs font-bold text-slate-700">
                     <span class="bg-emerald-600 text-white px-2 py-0.5 rounded text-xs mr-1">C</span> 事後處置與結果 (Consequence)
                   </label>
-                  <span class="text-[11px] text-emerald-600 font-semibold">點選後自動填入下方處置結果框</span>
                 </div>
 
-                <div class="flex flex-wrap gap-2 mb-2">
+                <div class="flex flex-wrap gap-1.5">
                   <button v-for="item in presetConsequences" :key="item" type="button"
                           @click="toggleChip(formConsequences, item, 'C')"
-                          :class="formConsequences.includes(item) ? 'bg-emerald-600 text-white shadow ring-2 ring-emerald-400' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
-                          class="px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer select-none">
+                          :class="formConsequences.includes(item) ? 'bg-emerald-600 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
+                          class="px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer select-none">
                     {{ item }}
                   </button>
                 </div>
 
                 <div>
-                  <label class="block text-[11px] font-bold text-emerald-800 mb-1">處置結果與復原狀況 (點擊上方按鈕自動填入)：</label>
-                  <input type="text" v-model="formConsequenceNote" placeholder="點擊上方按鈕自動填入，亦可補充文字..." class="w-full border border-emerald-300 rounded-md px-3 py-2 text-xs focus:ring-2 focus:ring-emerald-500 font-medium bg-emerald-50/20">
+                  <input type="text" v-model="formConsequenceNote" placeholder="點擊上方按鈕自動填入..." class="w-full border border-emerald-300 rounded-md px-3 py-1.5 text-xs font-medium bg-emerald-50/20">
                 </div>
               </div>
 
-              <!-- 💡 功能 (Function - F) -->
-              <div class="bg-indigo-50/60 p-4 rounded-xl border border-indigo-200 space-y-2">
-                <label class="block text-xs font-bold text-indigo-900 mb-1.5">
-                  <span class="bg-indigo-600 text-white px-2 py-0.5 rounded text-xs mr-1">F</span> 行為功能猜測 (Function Hypothesis)
+              <!-- 功能 F -->
+              <div class="bg-indigo-50/60 p-3.5 sm:p-4 rounded-xl border border-indigo-200 space-y-2">
+                <label class="block text-xs font-bold text-indigo-900 mb-1">
+                  <span class="bg-indigo-600 text-white px-2 py-0.5 rounded text-xs mr-1">F</span> 行為功能猜測 (Function)
                 </label>
-                <div class="flex flex-wrap gap-2">
+                <div class="flex flex-wrap gap-1.5">
                   <button v-for="item in presetFunctions" :key="item" type="button"
                           @click="toggleChip(formFunctionHypothesis, item, 'F')"
-                          :class="formFunctionHypothesis.includes(item) ? 'bg-indigo-700 text-white shadow ring-2 ring-indigo-400' : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-100'"
-                          class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer select-none">
+                          :class="formFunctionHypothesis.includes(item) ? 'bg-indigo-700 text-white shadow' : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-100'"
+                          class="px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer select-none">
                     💡 {{ item }}
                   </button>
                 </div>
@@ -468,35 +470,35 @@
 
             </div>
 
-            <!-- 6. 事件標題/主旨 -->
+            <!-- 6. 事件標題 -->
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">6. 事件標題 / 主旨 (選填/可從關聯 ABC 自動代入)</label>
-              <input type="text" v-model="formTitle" placeholder="例如：115年8月23日 離校遊走、數學課情緒尖叫..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none font-bold">
+              <label class="block text-xs font-bold text-slate-600 mb-1">6. 事件標題 / 主旨 (選填/可自動代入)</label>
+              <input type="text" v-model="formTitle" placeholder="例如：115年8月23日 離校遊走..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none font-bold">
             </div>
 
-            <!-- 7. 處理過程與備註 -->
+            <!-- 7. 詳細溝通/備註 -->
             <div>
-              <div class="flex flex-wrap items-center justify-between mb-1.5 gap-2">
-                <label class="block text-xs font-bold text-slate-600">7. 詳細溝通/訪談/諮詢內容與備註 (可點擊快速套用模板)</label>
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-1.5 gap-2">
+                <label class="block text-xs font-bold text-slate-600">7. 詳細內容與備註 (快速套用模板)</label>
                 
-                <div class="flex flex-wrap gap-1.5">
+                <div class="flex flex-wrap gap-1">
                   <button v-for="tp in templates" :key="tp.id" type="button"
                           @click="applyTemplate(tp)"
-                          class="text-xs bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1 rounded-md font-semibold transition flex items-center gap-1">
+                          class="text-xs bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 px-2 py-0.5 rounded font-semibold transition flex items-center gap-1">
                     <i class="fa-solid fa-wand-magic-sparkles text-indigo-500"></i> 套用【{{ tp.name }}】
                   </button>
                 </div>
               </div>
-              <textarea v-model="formContent" rows="5" placeholder="請填寫溝通要點、處理過程、家長反饋或巡輔建議事項..." class="w-full border border-slate-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none font-sans"></textarea>
+              <textarea v-model="formContent" rows="4" placeholder="請填寫詳細過程、家長反饋或巡輔建議..." class="w-full border border-slate-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none font-sans"></textarea>
             </div>
 
-            <!-- 操作按鈕列 -->
-            <div class="flex items-center justify-end space-x-3 pt-4 border-t border-slate-200">
-              <button type="button" @click="resetForm" class="px-5 py-2 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-100 text-sm font-semibold transition">
+            <!-- 操作按鈕列自適應 (手機版自動展滿) -->
+            <div class="flex flex-col sm:flex-row items-center justify-end gap-2.5 pt-3 border-t border-slate-200">
+              <button type="button" @click="resetForm" class="w-full sm:w-auto px-4 py-2 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-100 text-xs sm:text-sm font-semibold transition">
                 重置欄位
               </button>
-              <button type="button" @click="saveRecord" class="px-6 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-md transition flex items-center gap-2">
-                <i class="fa-solid fa-cloud-arrow-up"></i> 儲存至資料庫並自動彙整 Google 試算表個案頁
+              <button type="button" @click="saveRecord" class="w-full sm:w-auto px-6 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-md transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-cloud-arrow-up"></i> 儲存至資料庫並同步 Google 試算表
               </button>
             </div>
 
@@ -505,37 +507,37 @@
       </div>
 
 
-      <!-- ================= 頁面 2: 事務查詢與追蹤 (Search & Track) ================= -->
-      <div v-if="currentTab === 'search'" class="space-y-6">
+      <!-- ================= 頁面 2: 事務查詢與追蹤 ================= -->
+      <div v-if="currentTab === 'search'" class="space-y-4 sm:space-y-6">
         
-        <div class="bg-white rounded-xl shadow-md border border-slate-200 p-6 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
-            <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+        <div class="bg-white rounded-xl shadow-md border border-slate-200 p-4 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
+            <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
               <i class="fa-solid fa-filter text-indigo-600"></i> 115特教生事務與輔導歷程檢索追蹤
             </h2>
-            <button @click="exportCSV" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-lg shadow transition flex items-center gap-1.5">
+            <button @click="exportCSV" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow transition flex items-center justify-center gap-1.5 w-full sm:w-auto">
               <i class="fa-solid fa-file-excel"></i> 匯出查詢結果 (CSV/Excel)
             </button>
           </div>
 
           <div>
             <span class="text-xs font-bold text-slate-500 block mb-2">事務分類篩選：</span>
-            <div class="flex flex-wrap gap-2">
+            <div class="flex flex-wrap gap-1.5">
               <button @click="filterTag = 'ALL'" :class="filterTag === 'ALL' ? 'bg-indigo-600 text-white font-bold' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'" class="px-3 py-1 rounded-full text-xs transition">
                 全部分類
               </button>
               <button v-for="t in tags" :key="t.id"
                       @click="filterTag = t.name"
                       :style="{ backgroundColor: filterTag === t.name ? t.color : '#f1f5f9', color: filterTag === t.name ? '#ffffff' : '#475569' }"
-                      class="px-3 py-1 rounded-full text-xs font-bold transition border border-slate-200">
+                      class="px-2.5 py-1 rounded-full text-xs font-bold transition border border-slate-200">
                 🏷️ {{ t.name }}
               </button>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-4 gap-4 pt-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">查詢日期範圍 (起 ~ 訖)</label>
+              <label class="block text-xs font-bold text-slate-600 mb-1">日期範圍</label>
               <div class="flex items-center gap-1">
                 <input type="date" v-model="filterStartDate" class="w-full border border-slate-300 rounded px-2 py-1.5 text-xs">
                 <span class="text-slate-400">~</span>
@@ -544,7 +546,7 @@
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">依學生座號/姓名</label>
+              <label class="block text-xs font-bold text-slate-600 mb-1">學生座號/姓名</label>
               <select v-model="filterStudentId" class="w-full border border-slate-300 rounded px-2 py-1.5 text-xs font-semibold">
                 <option value="ALL">全部學生</option>
                 <option v-for="s in students" :key="s.id" :value="s.id">
@@ -557,53 +559,51 @@
               <label class="block text-xs font-bold text-slate-600 mb-1">處理狀態</label>
               <select v-model="filterStatus" class="w-full border border-slate-300 rounded px-2 py-1.5 text-xs font-semibold">
                 <option value="ALL">全部狀態</option>
-                <option value="PENDING_ONLY">⚠️ 僅看待追蹤事項 (未結案)</option>
+                <option value="PENDING_ONLY">⚠️ 僅看待追蹤事項</option>
                 <option value="已結案">已結案</option>
                 <option value="持續輔導中">持續輔導中</option>
                 <option value="待家長回覆">待家長回覆</option>
-                <option value="轉介處室">轉介處室</option>
               </select>
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">關鍵字搜尋 (標題/備註/ABC)</label>
+              <label class="block text-xs font-bold text-slate-600 mb-1">關鍵字搜尋</label>
               <div class="relative">
-                <input type="text" v-model="filterKeyword" placeholder="輸入關鍵字..." class="w-full border border-slate-300 rounded px-3 py-1.5 text-xs pl-8">
+                <input type="text" v-model="filterKeyword" placeholder="搜尋標題/內文/ABC..." class="w-full border border-slate-300 rounded px-3 py-1.5 text-xs pl-8">
                 <i class="fa-solid fa-search absolute left-2.5 top-2 text-slate-400 text-xs"></i>
               </div>
             </div>
           </div>
 
-          <div class="flex items-center justify-between text-xs text-slate-500 pt-2">
+          <div class="flex items-center justify-between text-xs text-slate-500 pt-1">
             <span>共找到 <strong class="text-indigo-600 font-bold">{{ filteredRecords.length }}</strong> 筆紀錄</span>
             <button @click="resetFilters" class="text-indigo-600 hover:underline flex items-center gap-1 font-semibold">
-              <i class="fa-solid fa-rotate-left"></i> 重置預設條件
+              <i class="fa-solid fa-rotate-left"></i> 重置條件
             </button>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           <div v-for="r in filteredRecords" :key="r.id" class="bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden hover:shadow-lg transition flex flex-col justify-between">
             <div>
-              <div class="p-4 border-b border-slate-100 flex items-start justify-between bg-slate-50/50">
+              <div class="p-3.5 sm:p-4 border-b border-slate-100 flex items-start justify-between bg-slate-50/50">
                 <div>
-                  <div class="flex items-center space-x-2 mb-1">
+                  <div class="flex items-center space-x-1.5 mb-1">
                     <span class="text-xs font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">
                       {{ r.seatNumber }} 號 {{ r.studentName }}
                     </span>
                     <span :class="{
                       'bg-emerald-100 text-emerald-800': r.status === '已結案',
                       'bg-amber-100 text-amber-800 font-bold ring-1 ring-amber-400': r.status === '待追蹤',
-                      'bg-indigo-100 text-indigo-800': r.status === '持續輔導中',
-                      'bg-rose-100 text-rose-800': r.status === '待家長回覆'
+                      'bg-indigo-100 text-indigo-800': r.status === '持續輔導中'
                     }" class="text-xs px-2 py-0.5 rounded">
                       {{ r.status }}
                     </span>
                   </div>
-                  <h3 class="text-sm font-bold text-slate-800 line-clamp-1 mt-1">{{ r.title }}</h3>
+                  <h3 class="text-xs sm:text-sm font-bold text-slate-800 line-clamp-1 mt-1">{{ r.title }}</h3>
                 </div>
 
-                <div class="flex items-center space-x-1">
+                <div class="flex items-center space-x-1 shrink-0">
                   <button @click="editRecord(r)" class="p-1.5 text-slate-400 hover:text-indigo-600 rounded transition" title="編輯">
                     <i class="fa-solid fa-pen"></i>
                   </button>
@@ -613,7 +613,7 @@
                 </div>
               </div>
 
-              <div class="p-4 space-y-3">
+              <div class="p-3.5 sm:p-4 space-y-2.5">
                 <div class="flex items-center justify-between text-xs text-slate-500">
                   <span><i class="fa-regular fa-calendar"></i> {{ r.date }} {{ r.time }}</span>
                   <span v-if="r.followUpDate" class="text-amber-700 font-bold bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
@@ -622,24 +622,19 @@
                 </div>
 
                 <div class="flex flex-wrap gap-1">
-                  <span v-for="t in r.tags" :key="t" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                  <span v-for="t in r.tags" :key="t" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
                     #{{ t }}
                   </span>
-                  <span v-if="r.recordType === 'ABC'" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-600 text-white">
-                    ⚡ ABC 分析 ({{ r.severity }}⭐)
+                  <span v-if="r.recordType === 'ABC'" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-600 text-white">
+                    ⚡ ABC ({{ r.severity }}⭐)
                   </span>
-                </div>
-
-                <div v-if="r.recordType === 'ABC'" class="bg-slate-50 p-2.5 rounded border border-slate-200 text-xs space-y-1">
-                  <p v-if="r.antecedentNote"><strong class="text-blue-700">A 前事:</strong> {{ r.antecedentNote }}</p>
-                  <p v-if="r.behaviorNote"><strong class="text-rose-700">B 行為:</strong> {{ r.behaviorNote }}</p>
                 </div>
 
                 <p class="text-xs text-slate-600 line-clamp-3 whitespace-pre-line">{{ r.content }}</p>
               </div>
             </div>
 
-            <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 text-[11px] text-slate-400 flex items-center justify-between">
+            <div class="px-4 py-2 bg-slate-50 border-t border-slate-100 text-[11px] text-slate-400 flex items-center justify-between">
               <span>對象: {{ r.targetType }}</span>
               <span>ID: {{ r.id }}</span>
             </div>
@@ -648,20 +643,20 @@
       </div>
 
 
-      <!-- ================= 頁面 3: 特教生個案與班級統計儀表板 ================= -->
-      <div v-if="currentTab === 'dashboard'" class="space-y-6">
+      <!-- ================= 頁面 3: 特教生個案與班級統計儀表板 (自適應) ================= -->
+      <div v-if="currentTab === 'dashboard'" class="space-y-4 sm:space-y-6">
         
-        <div class="bg-gradient-to-r from-indigo-900 to-purple-900 rounded-xl p-6 text-white shadow-md flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="bg-gradient-to-r from-indigo-900 to-purple-900 rounded-xl p-4 sm:p-6 text-white shadow-md flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div>
-            <h2 class="text-xl font-bold flex items-center gap-2">
+            <h2 class="text-lg sm:text-xl font-bold flex items-center gap-2">
               <i class="fa-solid fa-chart-line"></i> 115特教生個案與班級統計儀表板
             </h2>
-            <p class="text-xs text-indigo-200 mt-1">含「圖2 行為樣態與頻率統計分析表」與「圖3 行為出現高風險時段分析與預警卡」</p>
+            <p class="text-xs text-indigo-200 mt-1">含「行為樣態與頻率統計分析表」與「高風險時段預警」</p>
           </div>
 
-          <div class="flex items-center space-x-3 bg-white/10 p-2 rounded-xl border border-white/20">
-            <label class="text-xs font-bold whitespace-nowrap"><i class="fa-solid fa-filter"></i> 選擇分析對象：</label>
-            <select v-model="selectedStudentForDash" class="bg-white text-slate-900 font-bold px-4 py-2 rounded-lg text-sm focus:outline-none shadow">
+          <div class="flex items-center space-x-2 bg-white/10 p-2 rounded-xl border border-white/20">
+            <label class="text-xs font-bold whitespace-nowrap"><i class="fa-solid fa-filter"></i> 分析對象：</label>
+            <select v-model="selectedStudentForDash" class="bg-white text-slate-900 font-bold px-3 py-1.5 rounded-lg text-xs sm:text-sm focus:outline-none shadow w-full">
               <option value="ALL">🌐 全班整體總覽 (All Students)</option>
               <option v-for="s in students" :key="s.id" :value="s.id">
                 👤 {{ s.seatNumber }} 號 {{ s.name }} ({{ s.category }})
@@ -670,82 +665,83 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="bg-white rounded-xl shadow-md p-5 border border-slate-200 flex items-center justify-between">
+        <!-- 4 大數據指標卡 (1欄 -> 2欄 -> 4欄) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white rounded-xl shadow-md p-4 border border-slate-200 flex items-center justify-between">
             <div>
-              <p class="text-xs font-bold text-slate-500">總事務紀錄數</p>
-              <p class="text-3xl font-extrabold text-slate-800 mt-1">{{ dashTotalCount }}</p>
+              <p class="text-[11px] sm:text-xs font-bold text-slate-500">總事務紀錄數</p>
+              <p class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">{{ dashTotalCount }}</p>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl font-bold">
+            <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-lg font-bold shrink-0">
               <i class="fa-solid fa-folder-open"></i>
             </div>
           </div>
 
-          <div class="bg-white rounded-xl shadow-md p-5 border border-amber-200 bg-amber-50/30 flex items-center justify-between">
+          <div class="bg-white rounded-xl shadow-md p-4 border border-amber-200 bg-amber-50/30 flex items-center justify-between">
             <div>
-              <p class="text-xs font-bold text-amber-700">待追蹤事項數 (未結案)</p>
-              <p class="text-3xl font-extrabold text-amber-600 mt-1">{{ dashPendingCount }}</p>
+              <p class="text-[11px] sm:text-xs font-bold text-amber-700">待追蹤事項</p>
+              <p class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">{{ dashPendingCount }}</p>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl font-bold">
+            <div class="w-10 h-10 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center text-lg font-bold shrink-0">
               <i class="fa-solid fa-hourglass-half"></i>
             </div>
           </div>
 
-          <div class="bg-white rounded-xl shadow-md p-5 border border-slate-200 flex items-center justify-between">
+          <div class="bg-white rounded-xl shadow-md p-4 border border-slate-200 flex items-center justify-between">
             <div>
-              <p class="text-xs font-bold text-slate-500">親師電話溝通數</p>
-              <p class="text-3xl font-extrabold text-indigo-600 mt-1">{{ dashContactCount }}</p>
+              <p class="text-[11px] sm:text-xs font-bold text-slate-500">親師電話溝通</p>
+              <p class="text-2xl sm:text-3xl font-extrabold text-indigo-600 mt-1">{{ dashContactCount }}</p>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl font-bold">
+            <div class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg font-bold shrink-0">
               <i class="fa-solid fa-phone"></i>
             </div>
           </div>
 
-          <div class="bg-white rounded-xl shadow-md p-5 border border-slate-200 flex items-center justify-between">
+          <div class="bg-white rounded-xl shadow-md p-4 border border-slate-200 flex items-center justify-between">
             <div>
-              <p class="text-xs font-bold text-slate-500">班級學生總數</p>
-              <p class="text-3xl font-extrabold text-emerald-600 mt-1">{{ dashStudentCount }}</p>
+              <p class="text-[11px] sm:text-xs font-bold text-slate-500">班級學生總數</p>
+              <p class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">{{ dashStudentCount }}</p>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl font-bold">
+            <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg font-bold shrink-0">
               <i class="fa-solid fa-users"></i>
             </div>
           </div>
         </div>
 
-        <!-- 行為樣態與頻率統計分析表 -->
-        <div class="bg-white rounded-xl shadow-md border border-indigo-200 overflow-hidden p-6 space-y-4">
-          <div class="flex items-center justify-between border-b border-indigo-100 pb-3">
-            <h3 class="text-base font-extrabold text-indigo-950 flex items-center gap-2">
-              <i class="fa-solid fa-table-list text-indigo-600 text-lg"></i>
+        <!-- 行為樣態與頻率統計分析表 (手機版支援水平滑動不變形) -->
+        <div class="bg-white rounded-xl shadow-md border border-indigo-200 overflow-hidden p-4 sm:p-6 space-y-3">
+          <div class="flex items-center justify-between border-b border-indigo-100 pb-2.5">
+            <h3 class="text-xs sm:text-base font-extrabold text-indigo-950 flex items-center gap-2">
+              <i class="fa-solid fa-table-list text-indigo-600 text-base sm:text-lg"></i>
               行為樣態與頻率統計分析表
             </h3>
-            <span class="text-xs bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full font-bold">
-              自動依個案事件數據統計天數/次數與比例
+            <span class="text-[10px] sm:text-xs bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full font-bold">
+              天數與頻率統計
             </span>
           </div>
 
-          <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm">
-            <table class="w-full text-left text-xs">
+          <div class="table-responsive-wrapper border border-slate-200 rounded-xl">
+            <table class="w-full text-left text-xs min-w-[600px]">
               <thead class="bg-indigo-900 text-white font-bold">
                 <tr>
-                  <th class="p-3.5 w-1/4">行為樣態</th>
-                  <th class="p-3.5 w-1/6 text-center">次數 / 天數</th>
-                  <th class="p-3.5 w-1/6 text-center">比例 (%)</th>
-                  <th class="p-3.5">典型具體表現說明</th>
+                  <th class="p-3 w-1/4">行為樣態</th>
+                  <th class="p-3 text-center">次數</th>
+                  <th class="p-3 text-center">比例 (%)</th>
+                  <th class="p-3">典型具體表現說明</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-200 bg-white">
                 <tr v-for="item in behaviorPatternStats" :key="item.name" :class="{ 'bg-rose-50/50': item.isHighRisk }" class="hover:bg-slate-50">
-                  <td class="p-3.5 font-bold" :class="item.isHighRisk ? 'text-rose-700' : 'text-slate-800'">
+                  <td class="p-3 font-bold" :class="item.isHighRisk ? 'text-rose-700' : 'text-slate-800'">
                     {{ item.name }}
                   </td>
-                  <td class="p-3.5 text-center font-extrabold font-mono text-sm" :class="item.isHighRisk ? 'text-rose-600' : 'text-slate-700'">
+                  <td class="p-3 text-center font-extrabold font-mono text-sm" :class="item.isHighRisk ? 'text-rose-600' : 'text-slate-700'">
                     {{ item.count }} 次
                   </td>
-                  <td class="p-3.5 text-center font-extrabold font-mono text-sm" :class="item.isHighRisk ? 'text-rose-600' : 'text-slate-700'">
+                  <td class="p-3 text-center font-extrabold font-mono text-sm" :class="item.isHighRisk ? 'text-rose-600' : 'text-slate-700'">
                     {{ item.ratio }} %
                   </td>
-                  <td class="p-3.5 text-slate-700 leading-relaxed font-sans">
+                  <td class="p-3 text-slate-700 leading-relaxed font-sans">
                     {{ item.details }}
                   </td>
                 </tr>
@@ -754,67 +750,66 @@
           </div>
         </div>
 
-        <!-- 行為出現高風險時段分析與預警 -->
-        <div class="bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-300 rounded-xl p-6 shadow-md space-y-4">
-          <div class="flex items-center justify-between border-b border-amber-200 pb-3">
-            <h3 class="text-base font-extrabold text-amber-950 flex items-center gap-2">
-              <i class="fa-solid fa-triangle-exclamation text-amber-600 text-lg"></i>
+        <!-- 高風險時段分析預警卡 (1欄 -> 2欄) -->
+        <div class="bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-300 rounded-xl p-4 sm:p-6 shadow-md space-y-3">
+          <div class="flex items-center justify-between border-b border-amber-200 pb-2.5">
+            <h3 class="text-xs sm:text-base font-extrabold text-amber-950 flex items-center gap-2">
+              <i class="fa-solid fa-triangle-exclamation text-amber-600 text-base sm:text-lg"></i>
               行為出現高風險時段分析與專家預警
             </h3>
-            <span class="text-xs bg-amber-200 text-amber-900 font-bold px-3 py-1 rounded-full">專家特教時段風險診斷</span>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div v-for="slot in highRiskTimeSlotStats" :key="slot.name" class="bg-white p-4 rounded-xl border border-amber-200 shadow-sm space-y-2">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div v-for="slot in highRiskTimeSlotStats" :key="slot.name" class="bg-white p-3.5 rounded-xl border border-amber-200 shadow-sm space-y-2">
               <div class="flex items-center justify-between">
-                <span class="font-bold text-amber-900 text-xs flex items-center gap-1.5">
+                <span class="font-bold text-amber-900 text-xs flex items-center gap-1">
                   <i class="fa-regular fa-clock text-amber-600"></i> {{ slot.name }}
                 </span>
-                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-mono">
-                  高風險累計: {{ slot.count }} 次
+                <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-mono">
+                  高風險: {{ slot.count }} 次
                 </span>
               </div>
               <p class="text-xs text-slate-700 leading-relaxed font-sans bg-amber-50/50 p-2.5 rounded border border-amber-100">
-                <strong class="text-amber-800 block mb-1">🔍 誘發因素與風險特徵：</strong>
                 {{ slot.reason }}
               </p>
             </div>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div class="bg-white rounded-xl shadow-md p-6 border border-slate-200 space-y-3">
-            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-              <i class="fa-solid fa-chart-pie text-emerald-500"></i> 紀錄處理狀態分佈 (Donut Chart)
+        <!-- 圖表區塊自適應網格 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+          <div class="bg-white rounded-xl shadow-md p-4 sm:p-6 border border-slate-200 space-y-3">
+            <h3 class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-chart-pie text-emerald-500"></i> 紀錄處理狀態分佈
             </h3>
-            <div class="h-64 relative">
+            <div class="h-56 sm:h-64 relative">
               <canvas id="chartStatusCanvas"></canvas>
             </div>
           </div>
 
-          <div class="bg-white rounded-xl shadow-md p-6 border border-slate-200 space-y-3">
-            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-              <i class="fa-solid fa-chart-line text-blue-500"></i> 近 6 個月每月事務件數趨勢 (Line Chart)
+          <div class="bg-white rounded-xl shadow-md p-4 sm:p-6 border border-slate-200 space-y-3">
+            <h3 class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-chart-line text-blue-500"></i> 每月事務件數趨勢
             </h3>
-            <div class="h-64 relative">
+            <div class="h-56 sm:h-64 relative">
               <canvas id="chartTrendCanvas"></canvas>
             </div>
           </div>
 
-          <div class="bg-white rounded-xl shadow-md p-6 border border-slate-200 space-y-3">
-            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-              <i class="fa-solid fa-chart-simple text-purple-500"></i> 標籤分佈 Top 5 (Bar Chart)
+          <div class="bg-white rounded-xl shadow-md p-4 sm:p-6 border border-slate-200 space-y-3">
+            <h3 class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-chart-simple text-purple-500"></i> 標籤分佈 Top 5
             </h3>
-            <div class="h-64 relative">
+            <div class="h-56 sm:h-64 relative">
               <canvas id="chartTopTagsCanvas"></canvas>
             </div>
           </div>
 
-          <div class="bg-white rounded-xl shadow-md p-6 border border-slate-200 space-y-3">
-            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-              <i class="fa-solid fa-brain text-indigo-600"></i> ABC 行為功能 (逃避/注意/實物/感官) 比例分析
+          <div class="bg-white rounded-xl shadow-md p-4 sm:p-6 border border-slate-200 space-y-3">
+            <h3 class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-brain text-indigo-600"></i> ABC 行為功能比例分析
             </h3>
-            <div class="h-64 relative">
+            <div class="h-56 sm:h-64 relative">
               <canvas id="chartABCFunctionsCanvas"></canvas>
             </div>
           </div>
@@ -823,203 +818,93 @@
       </div>
 
 
-      <!-- ================= 頁面 4: 系統設定管理 (Settings) ================= -->
-      <div v-if="currentTab === 'settings'" class="space-y-6">
+      <!-- ================= 頁面 4: 系統設定管理 (自適應) ================= -->
+      <div v-if="currentTab === 'settings'" class="space-y-4 sm:space-y-6">
 
-        <div class="bg-gradient-to-r from-emerald-800 to-teal-900 rounded-xl p-6 text-white shadow-md space-y-4">
-          <div class="flex items-center justify-between border-b border-emerald-700/60 pb-3">
+        <div class="bg-gradient-to-r from-emerald-800 to-teal-900 rounded-xl p-4 sm:p-6 text-white shadow-md space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-emerald-700/60 pb-3 gap-3">
             <div class="flex items-center space-x-3">
-              <div class="w-10 h-10 rounded-lg bg-emerald-500 flex items-center justify-center text-white text-xl font-bold shadow">
+              <div class="w-9 h-9 rounded-lg bg-emerald-500 flex items-center justify-center text-white text-lg font-bold shadow shrink-0">
                 <i class="fa-solid fa-file-csv"></i>
               </div>
               <div>
-                <h2 class="text-lg font-bold">Google 試算表 (Google Sheets) 雲端 API 雙向連動與個案全自動分頁彙整</h2>
-                <p class="text-xs text-emerald-200">系統自動依【學生姓名與座號】建立獨立個案歷程分頁 (例如: 個案彙整_01王小明)！</p>
+                <h2 class="text-base sm:text-lg font-bold">Google 試算表 API 雙向連動與個案分頁彙整</h2>
+                <p class="text-xs text-emerald-200">自動依學生姓名建立獨立個案分頁！</p>
               </div>
             </div>
-            <button @click="fetchStudentsFromGoogleSheet" class="bg-emerald-500 hover:bg-emerald-400 text-white text-xs px-3.5 py-1.5 rounded-lg border border-emerald-300 font-bold transition flex items-center gap-1.5 shadow">
-              <i class="fa-solid fa-rotate" :class="{ 'fa-spin': isLoadingRosterFromGS }"></i> 重新同步與自動檢查分頁
+            <button @click="fetchStudentsFromGoogleSheet" class="bg-emerald-500 hover:bg-emerald-400 text-white text-xs px-3.5 py-1.5 rounded-lg border border-emerald-300 font-bold transition flex items-center justify-center gap-1.5 shadow w-full sm:w-auto">
+              <i class="fa-solid fa-rotate" :class="{ 'fa-spin': isLoadingRosterFromGS }"></i> 重新同步
             </button>
           </div>
 
           <div class="space-y-3">
             <div>
-              <label class="block text-xs font-bold text-emerald-100 mb-1">您的 Google Apps Script Web App URL 網址：</label>
-              <input type="url" v-model="googleSheetUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full border border-emerald-400/60 bg-emerald-950/40 text-white rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-emerald-400 focus:outline-none font-mono">
+              <label class="block text-xs font-bold text-emerald-100 mb-1">Google Apps Script Web App URL 網址：</label>
+              <input type="url" v-model="googleSheetUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full border border-emerald-400/60 bg-emerald-950/40 text-white rounded-lg px-3 py-2 text-xs font-mono">
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
               <label class="flex items-center space-x-2 text-xs font-bold text-emerald-100 cursor-pointer">
-                <input type="checkbox" v-model="autoSyncGoogleSheet" class="rounded text-emerald-500 focus:ring-emerald-400 w-4 h-4">
-                <span>儲存紀錄時自動同步上傳並歸檔至個案分頁 (Auto-Sync & Case Tabs)</span>
+                <input type="checkbox" v-model="autoSyncGoogleSheet" class="rounded text-emerald-500 w-4 h-4">
+                <span>儲存紀錄時自動同步上傳 (Auto-Sync)</span>
               </label>
 
-              <button @click="syncAllToGoogleSheet" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold px-4 py-2 rounded-lg shadow transition flex items-center gap-1.5">
-                <i class="fa-solid fa-arrows-rotate"></i> 一鍵全自動彙整歷史紀錄至個案專屬分頁
+              <button @click="syncAllToGoogleSheet" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold px-4 py-2 rounded-lg shadow transition flex items-center justify-center gap-1.5 w-full sm:w-auto">
+                <i class="fa-solid fa-arrows-rotate"></i> 一鍵全自動彙整至個案分頁
               </button>
             </div>
           </div>
 
-          <div class="bg-black/20 p-4 rounded-xl border border-emerald-500/30 text-xs space-y-2">
-            <div class="flex items-center justify-between">
+          <div class="bg-black/20 p-3.5 rounded-xl border border-emerald-500/30 text-xs space-y-2">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <span class="font-bold text-emerald-200 flex items-center gap-1.5">
-                <i class="fa-solid fa-shield-halved"></i> 全自動表頭校正與對齊 GAS 腳本程式碼：
+                <i class="fa-solid fa-shield-halved"></i> 全自動表頭校正與對齊 GAS 腳本：
               </span>
-              <button @click="copyGasCode" class="bg-emerald-400 hover:bg-emerald-300 text-emerald-950 font-bold px-3 py-1 rounded text-xs transition">
-                <i class="fa-solid fa-copy"></i> 複製全自動表頭校正版 GAS 腳本
+              <button @click="copyGasCode" class="bg-emerald-400 hover:bg-emerald-300 text-emerald-950 font-bold px-3 py-1 rounded text-xs transition w-full sm:w-auto">
+                <i class="fa-solid fa-copy"></i> 複製全自動表頭校正 GAS 腳本
               </button>
             </div>
           </div>
         </div>
 
-        <div class="bg-white rounded-xl shadow-md border border-slate-200 p-6 space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div class="bg-white rounded-xl shadow-md border border-slate-200 p-4 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-200 pb-3 gap-2">
             <div>
-              <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+              <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
                 <i class="fa-solid fa-users-viewfinder text-indigo-600"></i> 特教學生名冊管理
               </h2>
-              <p class="text-xs text-slate-500 mt-1">您可在網頁中直接點擊「+ 新增學生」，資料將同時同步保存至 Google 試算表！</p>
             </div>
             <div class="flex items-center space-x-2">
-              <button @click="showAddStudentModal = true" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-1.5 rounded-lg transition shadow-sm flex items-center gap-1">
-                <i class="fa-solid fa-user-plus"></i> + 新增學生資料
+              <button @click="showAddStudentModal = true" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg transition shadow-sm flex items-center gap-1">
+                <i class="fa-solid fa-user-plus"></i> + 新增學生
               </button>
               <button @click="fetchStudentsFromGoogleSheet" class="text-xs bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 font-bold px-3 py-1.5 rounded-lg transition flex items-center gap-1">
-                <i class="fa-solid fa-rotate"></i> 重新整理名冊
+                <i class="fa-solid fa-rotate"></i> 重新整理
               </button>
             </div>
           </div>
 
-          <div class="border border-slate-200 rounded-lg overflow-hidden">
-            <table class="w-full text-left text-xs">
+          <div class="table-responsive-wrapper border border-slate-200 rounded-lg">
+            <table class="w-full text-left text-xs min-w-[500px]">
               <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
                 <tr>
-                  <th class="p-3">座號</th>
-                  <th class="p-3">姓名</th>
-                  <th class="p-3">障礙類別</th>
-                  <th class="p-3">IEP 行為輔導目標</th>
-                  <th class="p-3">冷靜調節策略</th>
-                  <th class="p-3">偏好增強物</th>
-                  <th class="p-3">聯絡資訊</th>
+                  <th class="p-2.5">座號</th>
+                  <th class="p-2.5">姓名</th>
+                  <th class="p-2.5">障礙類別</th>
+                  <th class="p-2.5">IEP 行為輔導目標</th>
+                  <th class="p-2.5">聯絡資訊</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-200">
                 <tr v-for="s in students" :key="s.id" class="hover:bg-slate-50">
-                  <td class="p-3 font-bold font-mono text-indigo-600">{{ s.seatNumber }}</td>
-                  <td class="p-3 font-bold text-slate-800">{{ s.name }}</td>
-                  <td class="p-3"><span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-medium">{{ s.category }}</span></td>
-                  <td class="p-3 text-slate-600 max-w-xs truncate">{{ s.iepGoal || '-' }}</td>
-                  <td class="p-3 text-slate-600 max-w-xs truncate">{{ s.calmingStrategies || '-' }}</td>
-                  <td class="p-3 text-slate-600 max-w-xs truncate">{{ s.reinforcers || '-' }}</td>
-                  <td class="p-3 text-slate-500 font-mono">{{ s.contact || '-' }}</td>
+                  <td class="p-2.5 font-bold font-mono text-indigo-600">{{ s.seatNumber }}</td>
+                  <td class="p-2.5 font-bold text-slate-800">{{ s.name }}</td>
+                  <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-medium">{{ s.category }}</span></td>
+                  <td class="p-2.5 text-slate-600 max-w-xs truncate">{{ s.iepGoal || '-' }}</td>
+                  <td class="p-2.5 text-slate-500 font-mono">{{ s.contact || '-' }}</td>
                 </tr>
               </tbody>
             </table>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-xl shadow-md border border-slate-200 p-6 space-y-4">
-          <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
-            <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
-              <i class="fa-solid fa-wand-magic-sparkles text-indigo-600"></i> 常用備註與 ABC 輔導模板管理
-            </h2>
-            <span class="text-xs text-slate-500">支援【編輯】與【刪除】自訂常用對話與處置結構</span>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div v-for="tp in templates" :key="tp.id" class="border border-slate-200 rounded-xl p-4 bg-slate-50 flex flex-col justify-between space-y-2">
-              <div>
-                <div class="flex items-center justify-between mb-1">
-                  <span class="font-bold text-slate-800 text-sm">🪄 {{ tp.name }}</span>
-                  <span class="text-xs px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold">{{ tp.category }}</span>
-                </div>
-                <p class="text-xs text-slate-600 whitespace-pre-line font-mono bg-white p-2.5 rounded border border-slate-200 line-clamp-3">{{ tp.templateText }}</p>
-              </div>
-              <div class="flex justify-end space-x-3 text-xs pt-1 border-t border-slate-200/60">
-                <button @click="openEditTemplate(tp)" class="text-indigo-600 hover:underline font-bold flex items-center gap-1">
-                  <i class="fa-solid fa-pen"></i> 編輯模板
-                </button>
-                <button @click="deleteTemplate(tp.id)" class="text-rose-600 hover:underline font-bold flex items-center gap-1">
-                  <i class="fa-solid fa-trash"></i> 刪除
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="bg-indigo-50/50 border border-indigo-200 rounded-xl p-4 space-y-3">
-            <h3 class="text-xs font-bold text-indigo-900">+ 新增自訂模板</h3>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <input type="text" v-model="newTplName" placeholder="模板名稱 (如: 家長到校晤談)" class="border border-slate-300 rounded px-3 py-1.5 text-xs">
-              <select v-model="newTplCategory" class="border border-slate-300 rounded px-3 py-1.5 text-xs">
-                <option v-for="t in tags" :key="t.id" :value="t.name">{{ t.name }}</option>
-              </select>
-              <button @click="addCustomTemplate" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-1.5 rounded transition">新增模板</button>
-            </div>
-            <textarea v-model="newTplText" rows="2" placeholder="模板預設文字結構..." class="w-full border border-slate-300 rounded p-2 text-xs font-mono"></textarea>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-xl shadow-md border border-slate-200 p-6 space-y-4">
-          <div class="border-b border-slate-200 pb-3">
-            <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
-              <i class="fa-solid fa-tags text-purple-600"></i> 事務分類 Tag 管理與視覺配色
-            </h2>
-          </div>
-
-          <div class="border border-slate-200 rounded-lg overflow-hidden">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
-                <tr>
-                  <th class="p-3">標籤預覽</th>
-                  <th class="p-3">分類名稱</th>
-                  <th class="p-3">顏色代碼</th>
-                  <th class="p-3">適用說明</th>
-                  <th class="p-3 text-right">操作</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-200">
-                <tr v-for="t in tags" :key="t.id" class="hover:bg-slate-50">
-                  <td class="p-3">
-                    <span :style="{ backgroundColor: t.color }" class="text-white px-3 py-1 rounded-full text-xs font-bold shadow-sm">
-                      {{ t.name }}
-                    </span>
-                  </td>
-                  <td class="p-3 font-bold text-slate-800">{{ t.name }}</td>
-                  <td class="p-3 font-mono text-slate-500">{{ t.color }}</td>
-                  <td class="p-3 text-slate-600">{{ t.description }}</td>
-                  <td class="p-3 text-right">
-                    <button @click="deleteTag(t.id)" class="text-rose-600 hover:underline font-bold">刪除</button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="bg-purple-50/50 border border-purple-200 rounded-xl p-4 space-y-3">
-            <h3 class="text-xs font-bold text-purple-900">+ 新增自訂分類 Tag</h3>
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
-              <input type="text" v-model="newTagName" placeholder="標籤名稱 (如: 班費收繳)" class="border border-slate-300 rounded px-3 py-1.5 text-xs">
-              <div class="flex items-center space-x-2">
-                <span class="text-xs font-bold text-slate-600">顏色：</span>
-                <input type="color" v-model="newTagColor" class="w-8 h-8 rounded border border-slate-300 cursor-pointer">
-              </div>
-              <input type="text" v-model="newTagDesc" placeholder="適用說明..." class="border border-slate-300 rounded px-3 py-1.5 text-xs">
-              <button @click="addCustomTag" class="bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold px-4 py-1.5 rounded transition">新增標籤</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-xl shadow-md border border-slate-200 p-6 space-y-4">
-          <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
-            <i class="fa-solid fa-database text-blue-600"></i> 資料庫檢測與 JSON 備份
-          </h2>
-          <div class="flex flex-wrap gap-4">
-            <button @click="exportBackupJSON" class="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
-              <i class="fa-solid fa-download"></i> 匯出 JSON 完整資料庫備份
-            </button>
-            <button @click="resetToDemoData" class="px-5 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition flex items-center gap-1.5">
-              <i class="fa-solid fa-rotate-left"></i> 重置為預設示範資料
-            </button>
           </div>
         </div>
 
@@ -1027,11 +912,11 @@
 
     </main>
 
-    <!-- Modal 1: 新增學生 -->
+    <!-- Modal 1: 新增學生 (自適應) -->
     <div v-if="showAddStudentModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full border border-slate-200 overflow-hidden space-y-5 p-6 animate-fade-in">
+      <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full border border-slate-200 overflow-hidden space-y-4 p-5 sm:p-6 animate-fade-in max-h-[90vh] overflow-y-auto">
         <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-          <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+          <h3 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
             <i class="fa-solid fa-user-plus text-emerald-600"></i> 新增特教學生資料
           </h3>
           <button @click="showAddStudentModal = false" class="text-slate-400 hover:text-slate-600 p-1">
@@ -1065,17 +950,7 @@
 
           <div>
             <label class="block font-bold text-slate-700 mb-1">IEP 行為輔導目標 (選填)</label>
-            <input type="text" v-model="newStuIepGoal" placeholder="例如: 當焦慮時使用冷靜卡替代大聲喊叫" class="w-full border border-slate-300 rounded-lg p-2">
-          </div>
-
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">冷靜調節策略 (選填)</label>
-            <input type="text" v-model="newStuCalming" placeholder="例如: 深呼吸3次、冷靜角聽音樂" class="w-full border border-slate-300 rounded-lg p-2">
-          </div>
-
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">偏好增強物 (選填)</label>
-            <input type="text" v-model="newStuReinforcer" placeholder="例如: 益智貼紙、自由畫畫5分鐘" class="w-full border border-slate-300 rounded-lg p-2">
+            <input type="text" v-model="newStuIepGoal" placeholder="例如: 當焦慮時使用冷靜卡" class="w-full border border-slate-300 rounded-lg p-2">
           </div>
 
           <div>
@@ -1084,54 +959,12 @@
           </div>
         </div>
 
-        <div class="flex items-center justify-end space-x-3 pt-3 border-t border-slate-200">
+        <div class="flex items-center justify-end space-x-2 pt-3 border-t border-slate-200">
           <button @click="showAddStudentModal = false" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-600 text-xs font-semibold">
             取消
           </button>
           <button @click="addStudent" class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md transition flex items-center gap-1.5">
-            <i class="fa-solid fa-check"></i> 儲存並寫入試算表
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Modal 2: 編輯模板 -->
-    <div v-if="showEditTemplateModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full border border-slate-200 overflow-hidden space-y-5 p-6 animate-fade-in">
-        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-          <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
-            <i class="fa-solid fa-pen-to-square text-indigo-600"></i> 編輯輔導備註模板
-          </h3>
-          <button @click="showEditTemplateModal = false" class="text-slate-400 hover:text-slate-600 p-1">
-            <i class="fa-solid fa-xmark text-lg"></i>
-          </button>
-        </div>
-
-        <div class="space-y-3 text-xs">
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">模板名稱</label>
-            <input type="text" v-model="editTplName" class="w-full border border-slate-300 rounded-lg p-2 font-bold">
-          </div>
-
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">適用分類</label>
-            <select v-model="editTplCategory" class="w-full border border-slate-300 rounded-lg p-2 font-bold">
-              <option v-for="t in tags" :key="t.id" :value="t.name">{{ t.name }}</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">預設模板內容</label>
-            <textarea v-model="editTplText" rows="6" class="w-full border border-slate-300 rounded-lg p-3 font-mono text-xs"></textarea>
-          </div>
-        </div>
-
-        <div class="flex items-center justify-end space-x-3 pt-3 border-t border-slate-200">
-          <button @click="showEditTemplateModal = false" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-600 text-xs font-semibold">
-            取消
-          </button>
-          <button @click="updateTemplate" class="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-md transition flex items-center gap-1.5">
-            <i class="fa-solid fa-check"></i> 儲存變更
+            <i class="fa-solid fa-check"></i> 儲存寫入
           </button>
         </div>
       </div>
