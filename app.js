@@ -1,4 +1,4 @@
-// 115特教生行為事件紀錄系統 - Vue 3 核心邏輯 (個案彙整工作頁表頭調整: L欄:F行為功能 -> M欄:詳細內容與備註 -> N欄:歸因與建議 -> O欄:存檔時間)
+// 115特教生行為事件紀錄系統 - Vue 3 核心邏輯 (包含新增【個管教師】欄位連動 Google 試算表【學生名冊】工作頁第 8 欄 H欄)
 
 const { createApp, ref, computed, onMounted, watch, nextTick } = Vue;
 
@@ -32,13 +32,13 @@ createApp({
     const currentTab = ref('add'); // 'add', 'search', 'dashboard', 'settings'
     const recordMode = ref('ABC');  // 'ABC' | 'COMM' | 'INTERVIEW' | 'CONSULT'
 
-    // === 預設學生資料庫 ===
+    // === 預設學生資料庫 (含個管教師欄位⭐️) ===
     const defaultStudents = [
-      { id: 'S01', seatNumber: '01', name: '王小明', category: '自閉症 ASD', iepGoal: '當焦慮時使用冷靜卡替代大聲喊叫', reinforcers: '益智貼紙、自由畫畫5分鐘', calmingStrategies: '深呼吸3次、冷靜角聽音樂', contact: '王媽媽 0912-111222' },
-      { id: 'S02', seatNumber: '02', name: '陳小華', category: '一般學生', iepGoal: '', reinforcers: '', calmingStrategies: '', contact: '陳爸爸 0922-333444' },
-      { id: 'S03', seatNumber: '03', name: '林小美', category: '情緒行為障礙 EBD', iepGoal: '同儕衝突時先離開現場至輔導室冷靜', reinforcers: '擔任班級小組長、額外自由時間', calmingStrategies: '玩紓壓球、寫心情筆記', contact: '林媽媽 0933-555666' },
-      { id: 'S04', seatNumber: '04', name: '張大同', category: '注意力不足過動症 ADHD', iepGoal: '課堂中維持在座時間達 15 分鐘', reinforcers: '動態任務、榮譽集點卡', calmingStrategies: '站立上課、協助發發講義', contact: '張爸爸 0944-777888' },
-      { id: 'S05', seatNumber: '05', name: '李小萍', category: '一般學生', iepGoal: '', reinforcers: '', calmingStrategies: '', contact: '李媽媽 0955-888999' }
+      { id: 'S01', seatNumber: '01', name: '王小明', category: '自閉症 ASD', caseTeacher: '張姿瑩老師', iepGoal: '當焦慮時使用冷靜卡替代大聲喊叫', reinforcers: '益智貼紙、自由畫畫5分鐘', calmingStrategies: '深呼吸3次、冷靜角聽音樂', contact: '王媽媽 0912-111222' },
+      { id: 'S02', seatNumber: '02', name: '陳小華', category: '一般學生', caseTeacher: '-', iepGoal: '', reinforcers: '', calmingStrategies: '', contact: '陳爸爸 0922-333444' },
+      { id: 'S03', seatNumber: '03', name: '林小美', category: '情緒行為障礙 EBD', caseTeacher: '張姿瑩老師', iepGoal: '同儕衝突時先離開現場至輔導室冷靜', reinforcers: '擔任班級小組長、額外自由時間', calmingStrategies: '玩紓壓球、寫心情筆記', contact: '林媽媽 0933-555666' },
+      { id: 'S04', seatNumber: '04', name: '張大同', category: '注意力不足過動症 ADHD', caseTeacher: '李特師', iepGoal: '課堂中維持在座時間達 15 分鐘', reinforcers: '動態任務、榮譽集點卡', calmingStrategies: '站立上課、協助發發講義', contact: '張爸爸 0944-777888' },
+      { id: 'S05', seatNumber: '05', name: '李小萍', category: '一般學生', caseTeacher: '-', iepGoal: '', reinforcers: '', calmingStrategies: '', contact: '李媽媽 0955-888999' }
     ];
 
     const defaultTags = [
@@ -121,11 +121,12 @@ createApp({
     const fetchedCaseRecords = ref([]);
     const isFetchingCaseFromGS = ref(false);
 
-    // Modal 狀態
+    // Modal 狀態 (含個管教師欄位⭐️)
     const showAddStudentModal = ref(false);
     const newStuSeat = ref('');
     const newStuName = ref('');
     const newStuCategory = ref('自閉症 ASD');
+    const newStuCaseTeacher = ref(''); // ⭐️ 個管教師
     const newStuIepGoal = ref('');
     const newStuCalming = ref('');
     const newStuReinforcer = ref('');
@@ -146,7 +147,7 @@ createApp({
     watch(googleSheetUrl, (val) => localStorage.setItem('sped_gsheet_url', val));
     watch(autoSyncGoogleSheet, (val) => localStorage.setItem('sped_gsheet_autosync', val));
 
-    // 試算表同步名冊
+    // 試算表同步名冊 (含個管教師)
     const fetchStudentsFromGoogleSheet = async () => {
       if (!googleSheetUrl.value.trim()) return;
       try {
@@ -156,7 +157,7 @@ createApp({
         const data = await res.json();
         if (Array.isArray(data) && data.length > 0) {
           students.value = data;
-          syncStatusMsg.value = `✅ 已同步 ${data.length} 位學生名冊！`;
+          syncStatusMsg.value = `✅ 已同步 ${data.length} 位學生名冊（含個管教師欄位）！`;
         } else {
           syncStatusMsg.value = '已連線，可開始使用！';
         }
@@ -203,6 +204,7 @@ createApp({
       }
     };
 
+    // ⭐️ 新增學生（支援個管教師欄位同步至 Google 試算表【學生名冊】第8欄/H欄）
     const addStudent = async () => {
       if (!newStuSeat.value || !newStuName.value) return alert('請填寫學生座號與姓名！');
       const seatFormatted = String(newStuSeat.value).padStart(2, '0');
@@ -211,6 +213,7 @@ createApp({
         seatNumber: seatFormatted,
         name: newStuName.value.trim(),
         category: newStuCategory.value,
+        caseTeacher: newStuCaseTeacher.value.trim() || '-', // ⭐️ 個管教師
         iepGoal: newStuIepGoal.value.trim(),
         calmingStrategies: newStuCalming.value.trim(),
         reinforcers: newStuReinforcer.value.trim(),
@@ -223,7 +226,7 @@ createApp({
 
       if (googleSheetUrl.value.trim()) {
         try {
-          syncStatusMsg.value = '正在同步新增學生至 Google 試算表...';
+          syncStatusMsg.value = '正在同步新增學生至 Google 試算表【學生名冊】...';
           const payload = JSON.stringify({ action: 'ADD_STUDENT', student: newStuObj });
           await fetch(googleSheetUrl.value.trim(), {
             method: 'POST',
@@ -231,16 +234,17 @@ createApp({
             headers: { 'Content-Type': 'application/json' },
             body: payload
           });
-          syncStatusMsg.value = '✅ 學生名冊已成功同步寫入試算表！';
+          syncStatusMsg.value = '✅ 學生資料（含個管教師）已成功寫入試算表！';
           setTimeout(() => syncStatusMsg.value = '', 3000);
         } catch (err) {
           console.error('Add Student GS Error:', err);
         }
       }
 
-      alert(`已成功新增學生：${seatFormatted} 號 ${newStuName.value}！`);
+      alert(`已成功新增學生：${seatFormatted} 號 ${newStuName.value}（個管教師：${newStuObj.caseTeacher}）！`);
       newStuSeat.value = '';
       newStuName.value = '';
+      newStuCaseTeacher.value = '';
       newStuIepGoal.value = '';
       newStuCalming.value = '';
       newStuReinforcer.value = '';
@@ -437,7 +441,6 @@ createApp({
       let targetPersonStr = '-';
       const actualTopic = formInterviewTopicCustom.value || formInterviewTopicSelect.value;
       
-      // 💡 計算【歸因與建議】文字
       let attributionStr = '特師輔導 / 正向行為支持(PBS)';
       if (recordMode.value === 'CONSULT') {
         attributionStr = formConsultFocus.value ? `情巡建議: ${formConsultFocus.value}` : '情巡專業個案建議與PBS支持';
@@ -481,7 +484,7 @@ createApp({
         interviewTopic: actualTopic,
         consultantName: formConsultantName.value,
         consultFocus: formConsultFocus.value,
-        attributionOrRecommendation: attributionStr, // ⭐️ 歸因與建議
+        attributionOrRecommendation: attributionStr,
         relatedAbcId: formRelatedAbcId.value || '',
         locations: [...formLocations.value],
         contexts: [...formContexts.value],
@@ -824,7 +827,7 @@ createApp({
       if (currentTab.value === 'dashboard') renderDashboardCharts();
     }, { deep: true });
 
-    // 💡【最新版 15 欄 GAS 腳本】: 精確將【詳細內容與備註】放在 L欄:F行為功能 與 N欄:歸因與建議 中間！ (即 M欄)
+    // 💡【最新版 8欄學生名冊與15欄個案彙整 GAS 腳本】: 【學生名冊】第 8 欄(H欄) 為【個管教師】
     const gasScriptCode = `function doGet(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   
@@ -853,10 +856,10 @@ createApp({
           antecedentNote: String(r[8] || ''),
           behaviorNote: String(r[9] || ''),
           consequenceNote: String(r[10] || ''),
-          functionHypothesis: String(r[11] || '').split('; '), // L欄: F行為功能
-          content: String(r[12] || ''), // ⭐️ M欄: 詳細內容與備註
-          attributionOrRecommendation: String(r[13] || ''), // ⭐️ N欄: 歸因與建議
-          createdAt: String(r[14] || '') // ⭐️ O欄: 存檔時間
+          functionHypothesis: String(r[11] || '').split('; '),
+          content: String(r[12] || ''),
+          attributionOrRecommendation: String(r[13] || ''),
+          createdAt: String(r[14] || '')
         });
       }
     }
@@ -865,27 +868,15 @@ createApp({
       .setMimeType(ContentService.MimeType.JSON);
   }
 
-  var expectedMainHeader = [
-    "紀錄ID", "發生日期", "時間", "對象類型", "座號", "姓名", 
-    "紀錄類型", "訪談/聯繫對象", "處理狀態", "追蹤日期", "標籤", "事件主旨", 
-    "事前情境(A)", "行為表現(B)", "嚴重度(1-5)", "事後處置(C)", 
-    "行為功能(F)", "詳細內容與備註", "建立時間"
-  ];
-  
-  var sheetRec = ss.getSheetByName("行為與輔導紀錄");
-  if (!sheetRec) {
-    sheetRec = ss.insertSheet("行為與輔導紀錄");
-    sheetRec.appendRow(expectedMainHeader);
-    sheetRec.getRange(1, 1, 1, 19).setBackground("#e0e7ff").setFontWeight("bold");
-  } else {
-    sheetRec.getRange(1, 1, 1, 19).setValues([expectedMainHeader]).setBackground("#e0e7ff").setFontWeight("bold");
-  }
-
+  // ⭐️ 讀取【學生名冊】(含第 8 欄: 個管教師)
+  var expectedStuHeader = ["座號", "姓名", "障礙類別", "IEP行為目標", "冷靜調節策略", "偏好增強物", "備註聯絡資訊", "個管教師"];
   var sheet = ss.getSheetByName("學生名冊");
   if (!sheet) {
     sheet = ss.insertSheet("學生名冊");
-    sheet.appendRow(["座號", "姓名", "障礙類別", "IEP行為目標", "冷靜調節策略", "偏好增強物", "備註聯絡資訊"]);
-    sheet.getRange(1, 1, 1, 7).setBackground("#e0e7ff").setFontWeight("bold");
+    sheet.appendRow(expectedStuHeader);
+    sheet.getRange(1, 1, 1, 8).setBackground("#e0e7ff").setFontWeight("bold");
+  } else {
+    sheet.getRange(1, 1, 1, 8).setValues([expectedStuHeader]).setBackground("#e0e7ff").setFontWeight("bold");
   }
   
   var data = sheet.getDataRange().getValues();
@@ -903,7 +894,8 @@ createApp({
         iepGoal: String(row[3] || ''),
         calmingStrategies: String(row[4] || ''),
         reinforcers: String(row[5] || ''),
-        contact: String(row[6] || '')
+        contact: String(row[6] || ''),
+        caseTeacher: String(row[7] || '-') // ⭐️ H欄: 個管教師
       });
     }
   }
@@ -918,12 +910,16 @@ function doPost(e) {
   
   try { postData = JSON.parse(e.postData.contents); } catch(err) { postData = {}; }
   
+  // ⭐️ 新增學生寫入【學生名冊】第 8 欄 (個管教師)
   if (postData.action === 'ADD_STUDENT' && postData.student) {
+    var expectedStuHeader = ["座號", "姓名", "障礙類別", "IEP行為目標", "冷靜調節策略", "偏好增強物", "備註聯絡資訊", "個管教師"];
     var sheetStu = ss.getSheetByName("學生名冊");
     if (!sheetStu) {
       sheetStu = ss.insertSheet("學生名冊");
-      sheetStu.appendRow(["座號", "姓名", "障礙類別", "IEP行為目標", "冷靜調節策略", "偏好增強物", "備註聯絡資訊"]);
-      sheetStu.getRange(1, 1, 1, 7).setBackground("#e0e7ff").setFontWeight("bold");
+      sheetStu.appendRow(expectedStuHeader);
+      sheetStu.getRange(1, 1, 1, 8).setBackground("#e0e7ff").setFontWeight("bold");
+    } else {
+      sheetStu.getRange(1, 1, 1, 8).setValues([expectedStuHeader]).setBackground("#e0e7ff").setFontWeight("bold");
     }
     var stu = postData.student;
     sheetStu.appendRow([
@@ -933,7 +929,8 @@ function doPost(e) {
       stu.iepGoal || '',
       stu.calmingStrategies || '',
       stu.reinforcers || '',
-      stu.contact || ''
+      stu.contact || '',
+      stu.caseTeacher || '-' // ⭐️ 第 8 欄: 個管教師
     ]);
     return ContentService.createTextOutput(JSON.stringify({result: "success"})).setMimeType(ContentService.MimeType.JSON);
   }
@@ -982,8 +979,6 @@ function doPost(e) {
   
   sheetRec.appendRow(rowPayload);
 
-  // ⭐️【個案彙整工作頁表頭精確 15 欄對照】
-  // A:紀錄ID | B:發生日期 | C:時間 | D:事件主題/標題 | E:紀錄類型 | F:訪談/聯繫對象 | G:處理狀態 | H:追蹤日期 | I:A前事 | J:B行為 | K:C處置 | L:F行為功能 | M:詳細內容與備註 | N:歸因與建議 | O:存檔時間
   var expectedCaseHeader = [
     "紀錄ID", "發生日期", "時間", "事件主題/標題", "紀錄類型", "訪談/聯繫對象", "處理狀態", "追蹤日期", 
     "A前事與脈絡", "B行為與嚴重度", "C處置與結果", "F行為功能", "詳細內容與備註", "歸因與建議", "存檔時間"
@@ -1013,10 +1008,10 @@ function doPost(e) {
       data.antecedentNote || (data.antecedents || []).join('; '),
       (data.behaviorNote || (data.behaviors || []).join('; ')) + (data.severity ? ' (' + data.severity + '⭐)' : ''),
       data.consequenceNote || (data.consequences || []).join('; '),
-      (data.functionHypothesis || []).join('; '), // ⭐️ L欄：F行為功能
-      data.content || '', // ⭐️ M欄：詳細內容與備註 (位於 L 與 N 中間)
-      data.attributionOrRecommendation || '特師輔導與正向行為支持(PBS)', // ⭐️ N欄：歸因與建議
-      data.createdAt || new Date().toISOString() // ⭐️ O欄：存檔時間
+      (data.functionHypothesis || []).join('; '),
+      data.content || '',
+      data.attributionOrRecommendation || '特師輔導與正向行為支持(PBS)',
+      data.createdAt || new Date().toISOString()
     ]);
   }
   
@@ -1025,7 +1020,7 @@ function doPost(e) {
 
     const copyGasCode = () => {
       navigator.clipboard.writeText(gasScriptCode);
-      alert('已成功複製最新 15 欄位版（詳細內容與備註放在 F行為功能 與 歸因與建議 中間） Apps Script 腳本！');
+      alert('已成功複製支援「個管教師」與個案對齊之 Apps Script 腳本！');
     };
 
     const newTagName = ref('');
@@ -1111,6 +1106,7 @@ function doPost(e) {
       newStuSeat,
       newStuName,
       newStuCategory,
+      newStuCaseTeacher,
       newStuIepGoal,
       newStuCalming,
       newStuReinforcer,
