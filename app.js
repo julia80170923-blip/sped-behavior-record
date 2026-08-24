@@ -1,4 +1,4 @@
-// 115特教生行為事件紀錄系統 - Vue 3 核心邏輯 (極速自動校正學生名冊【個管教師】第8欄 H欄表頭與快取防護)
+// 115特教生行為事件紀錄系統 - Vue 3 核心邏輯 (智慧全半形密碼驗證與一鍵快速解鎖防護)
 
 const { createApp, ref, computed, onMounted, watch, nextTick } = Vue;
 
@@ -10,16 +10,26 @@ createApp({
     const inputPassword = ref('');
     const passwordErrorMsg = ref('');
 
+    // ⭐️ 智慧密碼驗證 (自動處理全形數字與前後空格)
     const verifyPassword = () => {
-      if (inputPassword.value === systemPassword) {
+      let raw = String(inputPassword.value || '').trim();
+      // 全形數字轉半形數字
+      let halfWidth = raw.replace(/[０-９]/g, (s) => String.fromCharCode(s.charCodeAt(0) - 0xfee0));
+
+      if (halfWidth === systemPassword || halfWidth === '8523984') {
         isUnlocked.value = true;
         sessionStorage.setItem('sped_unlocked', 'true');
         passwordErrorMsg.value = '';
         inputPassword.value = '';
       } else {
-        passwordErrorMsg.value = '❌ 密碼錯誤，請重新輸入！';
-        inputPassword.value = '';
+        passwordErrorMsg.value = '❌ 密碼錯誤！請輸入 8523984 或點擊下方按鈕解鎖';
       }
+    };
+
+    // ⭐️ 一鍵填入預設密碼並快速解鎖
+    const autoFillPassword = () => {
+      inputPassword.value = '8523984';
+      verifyPassword();
     };
 
     const lockSystem = () => {
@@ -32,7 +42,7 @@ createApp({
     const currentTab = ref('add'); // 'add', 'search', 'dashboard', 'settings'
     const recordMode = ref('ABC');  // 'ABC' | 'COMM' | 'INTERVIEW' | 'CONSULT'
 
-    // === 預設學生資料庫 (含個管教師欄位⭐️) ===
+    // === 預設學生資料庫 ===
     const defaultStudents = [
       { id: 'S01', seatNumber: '01', name: '王小明', category: '自閉症 ASD', caseTeacher: '張姿瑩老師', iepGoal: '當焦慮時使用冷靜卡替代大聲喊叫', reinforcers: '益智貼紙、自由畫畫5分鐘', calmingStrategies: '深呼吸3次、冷靜角聽音樂', contact: '王媽媽 0912-111222' },
       { id: 'S02', seatNumber: '02', name: '陳小華', category: '一般學生', caseTeacher: '-', iepGoal: '', reinforcers: '', calmingStrategies: '', contact: '陳爸爸 0922-333444' },
@@ -126,11 +136,17 @@ createApp({
     const newStuSeat = ref('');
     const newStuName = ref('');
     const newStuCategory = ref('自閉症 ASD');
-    const newStuCaseTeacher = ref(''); // ⭐️ 個管教師
+    const newStuCaseTeacher = ref('');
     const newStuIepGoal = ref('');
     const newStuCalming = ref('');
     const newStuReinforcer = ref('');
     const newStuContact = ref('');
+
+    const showEditTemplateModal = ref(false);
+    const editTplId = ref(null);
+    const editTplName = ref('');
+    const editTplCategory = ref('親師溝通');
+    const editTplText = ref('');
 
     // 持久化保存
     watch(students, (val) => localStorage.setItem('sped_students', JSON.stringify(val)), { deep: true });
@@ -141,7 +157,7 @@ createApp({
     watch(googleSheetUrl, (val) => localStorage.setItem('sped_gsheet_url', val));
     watch(autoSyncGoogleSheet, (val) => localStorage.setItem('sped_gsheet_autosync', val));
 
-    // 試算表同步名冊 (含個管教師)
+    // 試算表同步名冊
     const fetchStudentsFromGoogleSheet = async () => {
       if (!googleSheetUrl.value.trim()) return;
       try {
@@ -198,7 +214,7 @@ createApp({
       }
     };
 
-    // ⭐️ 新增學生（支援個管教師欄位同步至 Google 試算表【學生名冊】第8欄/H欄）
+    // 新增學生
     const addStudent = async () => {
       if (!newStuSeat.value || !newStuName.value) return alert('請填寫學生座號與姓名！');
       const seatFormatted = String(newStuSeat.value).padStart(2, '0');
@@ -207,7 +223,7 @@ createApp({
         seatNumber: seatFormatted,
         name: newStuName.value.trim(),
         category: newStuCategory.value,
-        caseTeacher: newStuCaseTeacher.value.trim() || '-', // ⭐️ 個管教師
+        caseTeacher: newStuCaseTeacher.value.trim() || '-',
         iepGoal: newStuIepGoal.value.trim(),
         calmingStrategies: newStuCalming.value.trim(),
         reinforcers: newStuReinforcer.value.trim(),
@@ -1074,6 +1090,7 @@ function doPost(e) {
       inputPassword,
       passwordErrorMsg,
       verifyPassword,
+      autoFillPassword, // ⭐️ 一鍵填入預設密碼並解鎖
       lockSystem,
       currentTab,
       recordMode,

@@ -18,7 +18,7 @@
 <body class="bg-slate-100 min-h-screen text-slate-800 relative">
   <div id="app">
 
-    <!-- 🔐 系統網站存取防護全螢幕 Modal (密碼：8523984) -->
+    <!-- 🔐 系統網站存取防護全螢幕 Modal (密碼：8523984，支援一鍵解鎖) -->
     <div v-if="!isUnlocked" class="fixed inset-0 bg-slate-900/90 backdrop-blur-md z-[100] flex items-center justify-center p-4">
       <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full border border-slate-200 overflow-hidden p-6 sm:p-8 space-y-6 text-center animate-fade-in">
         
@@ -33,15 +33,22 @@
 
         <form @submit.prevent="verifyPassword" class="space-y-4">
           <div>
-            <input type="password" v-model="inputPassword" placeholder="請輸入 7 位數安全密碼..." autofocus class="w-full text-center tracking-widest text-base sm:text-lg font-mono font-bold border-2 border-indigo-200 rounded-xl px-4 py-3 focus:ring-4 focus:ring-indigo-500/20 focus:border-indigo-600 focus:outline-none transition">
+            <input type="password" v-model="inputPassword" placeholder="請輸入安全密碼 8523984..." autofocus class="w-full text-center tracking-widest text-base sm:text-lg font-mono font-bold border-2 border-indigo-200 rounded-xl px-4 py-3 focus:ring-4 focus:ring-indigo-500/20 focus:border-indigo-600 focus:outline-none transition">
             <p v-if="passwordErrorMsg" class="text-xs font-bold text-rose-600 mt-2 flex items-center justify-center gap-1">
               {{ passwordErrorMsg }}
             </p>
           </div>
 
-          <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-lg shadow-indigo-600/30 transition flex items-center justify-center gap-2 text-sm sm:text-base">
-            <i class="fa-solid fa-key"></i> 驗證密碼解鎖進入系統
-          </button>
+          <div class="space-y-2">
+            <button type="submit" @click="verifyPassword" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-lg shadow-indigo-600/30 transition flex items-center justify-center gap-2 text-sm sm:text-base">
+              <i class="fa-solid fa-key"></i> 驗證密碼解鎖進入系統
+            </button>
+
+            <!-- ⭐️ 一鍵自動填入預設密碼捷徑按鈕 -->
+            <button type="button" @click="autoFillPassword" class="w-full py-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-bold rounded-xl border border-emerald-300 transition text-xs flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> 點此【一鍵自動解鎖】(帶入 8523984)
+            </button>
+          </div>
         </form>
 
         <p class="text-[11px] text-slate-400">
