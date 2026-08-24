@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  
+  <!-- ⭐️ 終極瀏覽器快取防護：強制瀏覽器每次向伺服器驗證最新版 -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  
   <title>115特教生行為事件紀錄系統 - 自適應雲端版</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -12,8 +18,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.3.0/chart.umd.min.js"></script>
   <!-- FontAwesome Icons CDN -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <!-- Custom Styles -->
-  <link rel="stylesheet" href="styles.css">
+  <!-- Custom Styles (帶有防快取版本號) -->
+  <link rel="stylesheet" href="styles.css?v=1.0.4">
 </head>
 <body class="bg-slate-100 min-h-screen text-slate-800 relative">
   <div id="app">
@@ -40,7 +46,6 @@
           </div>
 
           <div class="space-y-2">
-            <!-- 防護：移除多餘的 @click，完全交給 form 的 submit.prevent，徹底解決事件雙重觸發 Bug -->
             <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-lg shadow-indigo-600/30 transition flex items-center justify-center gap-2 text-sm sm:text-base">
               <i class="fa-solid fa-key"></i> 驗證密碼解鎖進入系統
             </button>
@@ -989,7 +994,7 @@
 
   </div>
 
-  <!-- 系統核心 Vue 腳本 -->
-  <script src="app.js"></script>
+  <!-- 系統核心 Vue 腳本 (帶有防快取版本號 v=1.0.4) -->
+  <script src="app.js?v=1.0.4"></script>
 </body>
 </html>
