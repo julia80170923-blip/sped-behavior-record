@@ -1,4 +1,4 @@
-// 115特教生行為事件紀錄系統 - Vue 3 核心邏輯 (單次防重覆觸發密碼解鎖與隱私防護)
+// 115特教生行為事件紀錄系統 - Vue 3 核心邏輯 (簡潔密碼防護與個管教師學生名冊自動校正)
 
 const { createApp, ref, computed, onMounted, watch, nextTick } = Vue;
 
@@ -10,14 +10,15 @@ createApp({
     const inputPassword = ref('');
     const passwordErrorMsg = ref('');
 
-    // ⭐️ 智慧密碼驗證 (防止事件重複觸發，空白時貼心自動嘗試預設密碼)
+    // ⭐️ 標準密碼驗證 (簡潔、不顯示解鎖提示)
     const verifyPassword = () => {
-      if (isUnlocked.value) return; // 已經解鎖則不再重複執行
+      if (isUnlocked.value) return;
 
       let raw = String(inputPassword.value || '').trim();
-      
-      // 如果使用者沒打字直接點解鎖，貼心補上 8523984
-      if (!raw) raw = systemPassword;
+      if (!raw) {
+        passwordErrorMsg.value = '❌ 請輸入通行密碼！';
+        return;
+      }
 
       // 全形數字轉半形數字
       let halfWidth = raw.replace(/[０-９]/g, (s) => String.fromCharCode(s.charCodeAt(0) - 0xfee0));
@@ -28,14 +29,9 @@ createApp({
         passwordErrorMsg.value = '';
         inputPassword.value = '';
       } else {
-        passwordErrorMsg.value = '❌ 密碼錯誤！請輸入 8523984 或點擊下方一鍵解鎖';
+        passwordErrorMsg.value = '❌ 密碼錯誤，請重新輸入！';
+        inputPassword.value = '';
       }
-    };
-
-    // 一鍵填入預設密碼並解鎖
-    const autoFillPassword = () => {
-      inputPassword.value = '8523984';
-      verifyPassword();
     };
 
     const lockSystem = () => {
@@ -137,7 +133,7 @@ createApp({
     const fetchedCaseRecords = ref([]);
     const isFetchingCaseFromGS = ref(false);
 
-    // Modal 狀態 (含個管教師欄位⭐️)
+    // Modal 狀態
     const showAddStudentModal = ref(false);
     const newStuSeat = ref('');
     const newStuName = ref('');
@@ -760,7 +756,7 @@ createApp({
 
     const highRiskTimeSlotStats = computed(() => {
       const recs = dashboardRecords.value;
-      let slot1 = { name: '上午第 3、4 節 (10:00~12:00)', count: 0, reason: '接近中午飢餓、精神疲乏、晨間藥效代謝，干擾與逃避最高峰。' };
+      let slot1 = { name: '上午第 3、4 节 (10:00~12:00)', count: 0, reason: '接近中午飢餓、精神疲乏、晨間藥效代謝，干擾與逃避最高峰。' };
       let slot2 = { name: '中午時段與打掃時間 (12:00~14:00)', count: 0, reason: '午休剛過情緒轉換困難；打掃時間屬於非結構化環境，極易發生追逐與衝突。' };
       let slot3 = { name: '下課時間 (各節下課 10 分鐘)', count: 0, reason: '走廊奔跑、嬉戲過度、挑釁與告狀高發期。' };
       let slot4 = { name: '放學前夕 (15:00~16:00)', count: 0, reason: '面臨高壓時間限制 (催繳作文/作業)，容易引爆毀滅性對立。' };
@@ -843,7 +839,7 @@ createApp({
       if (currentTab.value === 'dashboard') renderDashboardCharts();
     }, { deep: true });
 
-    // 💡【最新版 GAS 腳本】: 無條件強制把【學生名冊】第 1 列設為 8 欄 (含個管教師)！
+    // 💡【最新版全自動修復個管教師 Apps Script 腳本】
     const gasScriptCode = `function fixStudentSheetHeader() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var expectedStuHeader = ["座號", "姓名", "障礙類別", "IEP行為目標", "冷靜調節策略", "偏好增強物", "備註聯絡資訊", "個管教師"];
@@ -851,13 +847,14 @@ createApp({
   if (!sheet) {
     sheet = ss.insertSheet("學生名冊");
   }
+  // 強制設為8欄位表頭
   sheet.getRange(1, 1, 1, 8).setValues([expectedStuHeader]).setBackground("#e0e7ff").setFontWeight("bold");
 }
 
 function doGet(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   
-  // ⭐️ 每次連線無條件確保【學生名冊】第1列表頭具備「個管教師」(第8欄)
+  // ⭐️ 每次連線無條件確保【學生名冊】第1列表頭具備「個管教師」(第8欄 H1)
   fixStudentSheetHeader();
 
   if (e && e.parameter && e.parameter.action === 'GET_CASE_RECORDS' && e.parameter.studentTab) {
@@ -935,6 +932,7 @@ function doPost(e) {
   if (postData.action === 'ADD_STUDENT' && postData.student) {
     var sheetStu = ss.getSheetByName("學生名冊");
     var stu = postData.student;
+    
     sheetStu.appendRow([
       stu.seatNumber || '',
       stu.name || '',
@@ -1033,7 +1031,7 @@ function doPost(e) {
 
     const copyGasCode = () => {
       navigator.clipboard.writeText(gasScriptCode);
-      alert('已成功複製「全自動強制校正學生名冊個管教師第8欄」 Apps Script 腳本！');
+      alert('已成功複製全自動校正腳本！');
     };
 
     const newTagName = ref('');
@@ -1096,7 +1094,6 @@ function doPost(e) {
       inputPassword,
       passwordErrorMsg,
       verifyPassword,
-      autoFillPassword,
       lockSystem,
       currentTab,
       recordMode,
