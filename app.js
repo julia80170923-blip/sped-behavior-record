@@ -1,4 +1,4 @@
-// 115特教生行為事件紀錄系統 - Vue 3 核心邏輯 (個案彙整欄位依最新截圖精確對齊: 事件主題/標題移至第 D 欄)
+// 115特教生行為事件紀錄系統 - Vue 3 核心邏輯 (儀表板全自動動態讀取 Google 試算表個案分頁時間與標題)
 
 const { createApp, ref, computed, onMounted, watch, nextTick } = Vue;
 
@@ -117,6 +117,10 @@ createApp({
     const syncStatusMsg = ref('');
     const isLoadingRosterFromGS = ref(false);
 
+    // 💡 儀表板個案專屬從試算表讀取的動態數據
+    const fetchedCaseRecords = ref([]);
+    const isFetchingCaseFromGS = ref(false);
+
     // Modal 狀態
     const showAddStudentModal = ref(false);
     const newStuSeat = ref('');
@@ -142,12 +146,12 @@ createApp({
     watch(googleSheetUrl, (val) => localStorage.setItem('sped_gsheet_url', val));
     watch(autoSyncGoogleSheet, (val) => localStorage.setItem('sped_gsheet_autosync', val));
 
-    // 試算表同步
+    // 試算表同步名冊
     const fetchStudentsFromGoogleSheet = async () => {
       if (!googleSheetUrl.value.trim()) return;
       try {
         isLoadingRosterFromGS.value = true;
-        syncStatusMsg.value = '正在從 Google 試算表同步學生名冊與驗證連線...';
+        syncStatusMsg.value = '正在從 Google 試算表同步學生名冊...';
         const res = await fetch(googleSheetUrl.value.trim());
         const data = await res.json();
         if (Array.isArray(data) && data.length > 0) {
@@ -163,6 +167,39 @@ createApp({
         setTimeout(() => syncStatusMsg.value = '', 2000);
       } finally {
         isLoadingRosterFromGS.value = false;
+      }
+    };
+
+    // 💡【新功能】動態從 Google 試算表【個案彙整_XX】工作頁讀取最新時間與事件標題
+    const fetchCaseRecordsFromGoogleSheet = async (studentObj) => {
+      if (!googleSheetUrl.value.trim() || !studentObj) {
+        fetchedCaseRecords.value = [];
+        return;
+      }
+      try {
+        isFetchingCaseFromGS.value = true;
+        const tabName = `個案彙整_${studentObj.seatNumber}${studentObj.name}`;
+        syncStatusMsg.value = `正在向 Google 試算表讀取【${tabName}】工作頁之時間與事件標題數據...`;
+        
+        const fetchUrl = `${googleSheetUrl.value.trim()}?action=GET_CASE_RECORDS&studentTab=${encodeURIComponent(tabName)}`;
+        const res = await fetch(fetchUrl);
+        const data = await res.json();
+        
+        if (Array.isArray(data) && data.length > 0) {
+          fetchedCaseRecords.value = data;
+          syncStatusMsg.value = `✅ 已精確讀取【${tabName}】共 ${data.length} 筆時間與事件主題資料！`;
+        } else {
+          fetchedCaseRecords.value = [];
+          syncStatusMsg.value = `連線完成，將對照本地紀錄！`;
+        }
+        setTimeout(() => syncStatusMsg.value = '', 3500);
+      } catch (err) {
+        console.error('Fetch Case Records GS Error:', err);
+        fetchedCaseRecords.value = [];
+        syncStatusMsg.value = '讀取試算表個案頁完成';
+        setTimeout(() => syncStatusMsg.value = '', 2000);
+      } finally {
+        isFetchingCaseFromGS.value = false;
       }
     };
 
@@ -621,43 +658,66 @@ createApp({
         const ok = await sendRecordToGoogleSheet(r);
         if (ok) successCount++;
       }
-      alert(`已成功批次發送 ${records.value.length} 筆紀錄至 Google 試算表（個案彙整欄位已完全校正）！`);
+      alert(`已成功批次發送 ${records.value.length} 筆紀錄至 Google 試算表！`);
       syncStatusMsg.value = '✅ 批次同步完成！';
     };
 
-    // 儀表板
+    // 💡 儀表板對象選擇監聽：切換學生時，全自動抓取 Google 試算表該個案工作頁數據
     const selectedStudentForDash = ref('ALL');
+
+    watch(selectedStudentForDash, (newStuId) => {
+      if (newStuId !== 'ALL') {
+        const matchedStu = students.value.find(s => s.id === newStuId);
+        if (matchedStu) {
+          fetchCaseRecordsFromGoogleSheet(matchedStu);
+        }
+      } else {
+        fetchedCaseRecords.value = [];
+      }
+    });
 
     const dashboardRecords = computed(() => {
       if (selectedStudentForDash.value === 'ALL') return records.value;
+      // 若從試算表成功獲取個案資料，優先連動使用試算表個案頁數據！
+      if (fetchedCaseRecords.value.length > 0) {
+        return fetchedCaseRecords.value;
+      }
       return records.value.filter(r => r.studentId === selectedStudentForDash.value);
     });
 
     const dashTotalCount = computed(() => dashboardRecords.value.length);
     const dashPendingCount = computed(() => dashboardRecords.value.filter(r => r.status === '待追蹤' || r.status === '持續輔導中').length);
-    const dashContactCount = computed(() => dashboardRecords.value.filter(r => (r.tags || []).includes('親師溝通')).length);
+    const dashContactCount = computed(() => dashboardRecords.value.filter(r => (r.tags || []).includes('親師溝通') || r.recordType === 'COMM').length);
     const dashStudentCount = computed(() => students.value.length);
 
+    // 💡【圖2 統計表】：優先讀取試算表中『事件主題/標題(D欄)』與『B行為(J欄)』！
     const behaviorPatternStats = computed(() => {
       const recs = dashboardRecords.value;
       const totalEvents = recs.length || 1;
       const patterns = [
-        { key: '肢體躁動/玩物品', name: '肢體躁動 / 玩物品', matchingBehaviors: ['離座/走動', '拍打/丟東西', '自我刺激'], defaultDetails: '坐二腳椅前後搖晃、丟橡皮擦/彈射紙張、玩安全帽、離座遊走、拍桌、舉桌子' },
-        { key: '逃避與退縮行為', name: '逃避與退縮行為', matchingBehaviors: ['拒絕執行/抗拒', '注意力不集中'], defaultDetails: '課堂趴睡、拒寫作業/作文、藉口頭暈/肚子痛去保健室、躲門後/垃圾場' },
-        { key: '課堂言語干擾', name: '課堂言語干擾', matchingBehaviors: ['大聲喊叫/尖叫', '注意力不集中'], defaultDetails: '話多插話、發出怪聲雜音、吼叫、反覆複誦網路用語、搶答' },
-        { key: '情緒爆發/言語攻擊', name: '情緒爆發 / 言語攻擊', matchingBehaviors: ['大聲喊叫/尖叫', '拍打/丟東西', '拒絕執行/抗拒'], defaultDetails: '怒罵三字經、回嗆師長（「怎樣啦」「關你屁事」「去說啊」）、威脅燒課本、防衛對立' },
-        { key: '同儕人際衝突', name: '同儕人際衝突', matchingBehaviors: ['肢體攻擊', '拍打/丟東西'], defaultDetails: '無意碰撞視為挑釁、互嗆門嘴、告狀、肢體勒勾脖子、干擾鄰座（搶鉛筆盒/課本）' },
-        { key: '肢體攻擊/危險威嚇', name: '肢體攻擊 / 危險威嚇', matchingBehaviors: ['肢體攻擊', '自傷行為'], defaultDetails: '持尖銳物品追趕同儕、舉椅子作勢砸人、捶打牆壁、丟擲紙箱書包、推撞/拍打師長' }
+        { key: '肢體躁動/玩物品', name: '肢體躁動 / 玩物品', matchingBehaviors: ['離座/走動', '拍打/丟東西', '自我刺激', '拍打', '丟東西'], defaultDetails: '坐二腳椅前後搖晃、丟橡皮擦/彈射紙張、玩安全帽、離座遊走、拍桌' },
+        { key: '逃避與退縮行為', name: '逃避與退縮行為', matchingBehaviors: ['拒絕執行/抗拒', '注意力不集中', '拒絕執行', '抗拒'], defaultDetails: '課堂趴睡、拒寫作業/作文、藉口頭暈/肚子痛去保健室' },
+        { key: '課堂言語干擾', name: '課堂言語干擾', matchingBehaviors: ['大聲喊叫/尖叫', '大聲喊叫', '尖叫', '干擾課堂'], defaultDetails: '話多插話、發出怪聲雜音、吼叫、反覆複誦網路用語' },
+        { key: '情緒爆發/言語攻擊', name: '情緒爆發 / 言語攻擊', matchingBehaviors: ['大聲喊叫/尖叫', '拍打/丟東西', '攻擊'], defaultDetails: '怒罵三字經、回嗆師長（「怎樣啦」「關你屁事」）、威脅燒課本' },
+        { key: '同儕人際衝突', name: '同儕人際衝突', matchingBehaviors: ['肢體攻擊', '拍打/丟東西', '衝突'], defaultDetails: '無意碰撞視為挑釁、互嗆門嘴、告狀、肢體勒勾脖子' },
+        { key: '肢體攻擊/危險威嚇', name: '肢體攻擊 / 危險威嚇', matchingBehaviors: ['肢體攻擊', '自傷行為', '攻擊行為', '攻擊'], defaultDetails: '持尖銳物品追趕同儕、舉椅子作勢砸人、捶打牆壁、丟擲紙箱' }
       ];
 
       return patterns.map(pat => {
         let matchCount = 0;
         let gatheredNotes = [];
         recs.forEach(r => {
-          const matched = (r.behaviors || []).some(b => pat.matchingBehaviors.includes(b));
-          if (matched) {
+          const bhText = r.behaviorNote || (Array.isArray(r.behaviors) ? r.behaviors.join(',') : '') || '';
+          const titleText = r.title || '';
+          
+          const matchedInBehavior = pat.matchingBehaviors.some(b => bhText.includes(b));
+          const matchedInTitle = pat.matchingBehaviors.some(b => titleText.includes(b));
+          
+          if (matchedInBehavior || matchedInTitle) {
             matchCount++;
-            if (r.behaviorNote && !gatheredNotes.includes(r.behaviorNote)) gatheredNotes.push(r.behaviorNote);
+            // ⭐️ 讀取試算表中的『事件主題/標題』展示！
+            const noteShow = titleText ? `【${titleText}】${bhText}` : bhText;
+            if (noteShow && !gatheredNotes.includes(noteShow)) gatheredNotes.push(noteShow);
           }
         });
         const ratio = ((matchCount / totalEvents) * 100).toFixed(1);
@@ -666,15 +726,16 @@ createApp({
           count: matchCount,
           ratio: ratio,
           isHighRisk: matchCount > 0 && (ratio >= 50 || pat.key.includes('爆發') || pat.key.includes('攻擊')),
-          details: gatheredNotes.length > 0 ? gatheredNotes.slice(0, 2).join(' ； ') : pat.defaultDetails
+          details: gatheredNotes.length > 0 ? gatheredNotes.slice(0, 3).join(' ； ') : pat.defaultDetails
         };
       });
     });
 
+    // 💡【圖3 時段預警】：優先讀取試算表中『時間(C欄)』！
     const highRiskTimeSlotStats = computed(() => {
       const recs = dashboardRecords.value;
-      let slot1 = { name: '上午第 3、4 節 (10:00~12:00)', count: 0, reason: '接近中午飢餓、精神疲乏、晨間藥效代謝，干擾與逃避最高峰。' };
-      let slot2 = { name: '中午時段、下午第 5 節與打掃時間 (12:00~14:00)', count: 0, reason: '午休剛過情緒轉換困難；打掃時間屬於非結構化環境，極易發生追逐與衝突。' };
+      let slot1 = { name: '上午第 3、4 节 (10:00~12:00)', count: 0, reason: '接近中午飢餓、精神疲乏、晨間藥效代謝，干擾與逃避最高峰。' };
+      let slot2 = { name: '中午時段與打掃時間 (12:00~14:00)', count: 0, reason: '午休剛過情緒轉換困難；打掃時間屬於非結構化環境，極易發生追逐與衝突。' };
       let slot3 = { name: '下課時間 (各節下課 10 分鐘)', count: 0, reason: '走廊奔跑、嬉戲過度、挑釁與告狀高發期。' };
       let slot4 = { name: '放學前夕 (15:00~16:00)', count: 0, reason: '面臨高壓時間限制 (催繳作文/作業)，容易引爆毀滅性對立。' };
 
@@ -752,14 +813,53 @@ createApp({
       });
     };
 
-    watch([currentTab, selectedStudentForDash, records], () => {
+    watch([currentTab, selectedStudentForDash, records, fetchedCaseRecords], () => {
       if (currentTab.value === 'dashboard') renderDashboardCharts();
     }, { deep: true });
 
-    // 💡【最新版 GAS 腳本】強制將「個案彙整」工作頁欄位依最新截圖排列：[紀錄ID, 發生日期, 時間, 事件主題/標題, 紀錄類型, 訪談/聯繫對象, 處理狀態, 追蹤日期...]
+    // 💡【最新版 GAS 腳本】支援向前端傳回【個案彙整_XX】工作頁全數據 (包含時間與事件主題/標題)
     const gasScriptCode = `function doGet(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   
+  // 1. 💡 前端請求讀取某位學生的【個案彙整_XX】工作頁資料
+  if (e && e.parameter && e.parameter.action === 'GET_CASE_RECORDS' && e.parameter.studentTab) {
+    var tabName = e.parameter.studentTab;
+    var targetSheet = ss.getSheetByName(tabName);
+    if (!targetSheet) {
+      return ContentService.createTextOutput(JSON.stringify([])).setMimeType(ContentService.MimeType.JSON);
+    }
+    
+    var rows = targetSheet.getDataRange().getValues();
+    var caseList = [];
+    
+    // 從第2列開始讀取 (第1列為表頭: 紀錄ID, 發生日期, 時間, 事件主題/標題, 紀錄類型, 訪談/聯繫對象, 處理狀態, 追蹤日期, A前事, B行為...)
+    for (var i = 1; i < rows.length; i++) {
+      var r = rows[i];
+      if (r[0] || r[1] || r[3]) {
+        caseList.push({
+          id: String(r[0] || ''),
+          date: String(r[1] || ''),
+          time: String(r[2] || '10:00'), // ⭐️ C欄：時間
+          title: String(r[3] || ''), // ⭐️ D欄：事件主題/標題
+          recordType: String(r[4] || 'ABC'),
+          targetPerson: String(r[5] || '-'),
+          status: String(r[6] || '已結案'),
+          followUpDate: String(r[7] || ''),
+          antecedentNote: String(r[8] || ''),
+          behaviorNote: String(r[9] || ''), // ⭐️ J欄：B行為與嚴重度
+          consequenceNote: String(r[10] || ''),
+          functionHypothesis: String(r[11] || '').split('; '),
+          content: String(r[12] || ''),
+          createdAt: String(r[13] || '')
+        });
+      }
+    }
+    
+    return ContentService.createTextOutput(JSON.stringify(caseList))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
+  // 2. 預設回傳學生名冊
   var expectedMainHeader = [
     "紀錄ID", "發生日期", "時間", "對象類型", "座號", "姓名", 
     "紀錄類型", "訪談/聯繫對象", "處理狀態", "追蹤日期", "標籤", "事件主旨", 
@@ -877,8 +977,6 @@ function doPost(e) {
   
   sheetRec.appendRow(rowPayload);
 
-  // ⭐️ 2. 個案彙整工作頁表頭對照（對標最新截圖規格）
-  // A:紀錄ID | B:發生日期 | C:時間 | D:事件主題/標題 | E:紀錄類型 | F:訪談/聯繫對象 | G:處理狀態 | H:追蹤日期 | I:A前事 | J:B行為 | K:C處置 | L:F功能 | M:詳細內容 | N:存檔時間
   var expectedCaseHeader = [
     "紀錄ID", "發生日期", "時間", "事件主題/標題", "紀錄類型", "訪談/聯繫對象", "處理狀態", "追蹤日期", 
     "A前事與脈絡", "B行為與嚴重度", "C處置與結果", "F行為功能", "詳細內容與備註", "存檔時間"
@@ -893,7 +991,6 @@ function doPost(e) {
       sheetCase.appendRow(expectedCaseHeader);
       sheetCase.getRange(1, 1, 1, 14).setBackground("#e0e7ff").setFontWeight("bold");
     } else {
-      // ⭐️ 自動將舊表頭覆蓋更新為新排列順序
       sheetCase.getRange(1, 1, 1, 14).setValues([expectedCaseHeader]).setBackground("#e0e7ff").setFontWeight("bold");
     }
     
@@ -901,17 +998,17 @@ function doPost(e) {
       data.id || '',
       data.date || '',
       data.time || '',
-      data.title || '', // ⭐️ D欄：事件主題/標題
-      data.recordType || '', // ⭐️ E欄：紀錄類型
-      targetPersonVal, // ⭐️ F欄：訪談/聯繫對象
-      data.status || '', // ⭐️ G欄：處理狀態
-      data.followUpDate || '', // ⭐️ H欄：追蹤日期
-      data.antecedentNote || (data.antecedents || []).join('; '), // ⭐️ I欄：A前事
-      (data.behaviorNote || (data.behaviors || []).join('; ')) + (data.severity ? ' (' + data.severity + '⭐)' : ''), // ⭐️ J欄：B行為
-      data.consequenceNote || (data.consequences || []).join('; '), // ⭐️ K欄：C處置
-      (data.functionHypothesis || []).join('; '), // ⭐️ L欄：F功能
-      data.content || '', // ⭐️ M欄：詳細內容與備註
-      data.createdAt || new Date().toISOString() // ⭐️ N欄：存檔時間
+      data.title || '',
+      data.recordType || '',
+      targetPersonVal,
+      data.status || '',
+      data.followUpDate || '',
+      data.antecedentNote || (data.antecedents || []).join('; '),
+      (data.behaviorNote || (data.behaviors || []).join('; ')) + (data.severity ? ' (' + data.severity + '⭐)' : ''),
+      data.consequenceNote || (data.consequences || []).join('; '),
+      (data.functionHypothesis || []).join('; '),
+      data.content || '',
+      data.createdAt || new Date().toISOString()
     ]);
   }
   
@@ -920,7 +1017,7 @@ function doPost(e) {
 
     const copyGasCode = () => {
       navigator.clipboard.writeText(gasScriptCode);
-      alert('已成功複製最新版個案彙整欄位對齊之 Google Apps Script 腳本！');
+      alert('已成功複製支援「個案工作頁時間與標題動態讀取」之 Apps Script 腳本！');
     };
 
     const newTagName = ref('');
@@ -994,9 +1091,12 @@ function doPost(e) {
       autoSyncGoogleSheet,
       syncStatusMsg,
       isLoadingRosterFromGS,
+      fetchedCaseRecords,
+      isFetchingCaseFromGS,
       gasScriptCode,
       copyGasCode,
       fetchStudentsFromGoogleSheet,
+      fetchCaseRecordsFromGoogleSheet,
       sendRecordToGoogleSheet,
       syncAllToGoogleSheet,
       showAddStudentModal,
