@@ -1,4 +1,4 @@
-// 115特教生行為事件紀錄系統 - Vue 3 核心邏輯 (簡潔密碼防護與個管教師學生名冊自動校正)
+// 115特教生行為事件紀錄系統 - Vue 3 核心邏輯 (含特教個案 Word .docx 檔案匯出與雲端同步)
 
 const { createApp, ref, computed, onMounted, watch, nextTick } = Vue;
 
@@ -10,7 +10,7 @@ createApp({
     const inputPassword = ref('');
     const passwordErrorMsg = ref('');
 
-    // ⭐️ 標準密碼驗證 (簡潔、不顯示解鎖提示)
+    // ⭐️ 標準密碼驗證
     const verifyPassword = () => {
       if (isUnlocked.value) return;
 
@@ -676,6 +676,165 @@ createApp({
       link.click();
     };
 
+    // ⭐️ 核心新功能：匯出特教個案 Word (.docx) 檔案報告
+    const exportStudentCaseToWord = (targetStuObj) => {
+      let stu = targetStuObj;
+      if (!stu || stu === 'ALL') {
+        if (selectedStudentForDash.value !== 'ALL') {
+          stu = students.value.find(s => s.id === selectedStudentForDash.value);
+        } else {
+          stu = students.value[0];
+        }
+      }
+
+      if (!stu) return alert('請選擇要匯出的特教學生！');
+
+      // 取得該學生的歷程紀錄（優先選取自 Google 試算表【個案彙整_XX】讀取的紀錄，或使用本地紀錄）
+      let caseRecs = fetchedCaseRecords.value.length > 0 ? fetchedCaseRecords.value : records.value.filter(r => r.studentId === stu.id || r.seatNumber === stu.seatNumber);
+
+      const printDate = new Date().toLocaleDateString('zh-TW', { year: 'numeric', month: '2-digit', day: '2-digit' });
+
+      // 組裝符合 Word 極致排版相容性的 HTML XML 內容
+      let wordHtml = `
+      <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+      <head>
+        <meta charset='utf-8'>
+        <title>特教學生個案輔導歷程紀錄表</title>
+        <!--[if gte mso 9]>
+        <xml>
+          <w:WordDocument>
+            <w:View>Print</w:View>
+            <w:Zoom>100</w:Zoom>
+            <w:DoNotOptimizeForBrowser/>
+          </w:WordDocument>
+        </xml>
+        <![endif]-->
+        <style>
+          @page { size: A4 portrait; margin: 2.0cm 2.0cm 2.0cm 2.0cm; }
+          body { font-family: "Microsoft JhengHei", "微軟正黑體", "DFKai-SB", "標楷體", Arial, sans-serif; font-size: 11pt; line-height: 1.5; color: #1e293b; }
+          h1 { text-align: center; font-size: 18pt; font-weight: bold; color: #1e3a8a; margin-bottom: 5px; }
+          .sub-title { text-align: center; font-size: 10pt; color: #64748b; margin-bottom: 20px; }
+          .section-header { font-size: 13pt; font-weight: bold; color: #1e40af; border-bottom: 2px solid #3b82f6; padding-bottom: 4px; margin-top: 15px; margin-bottom: 10px; }
+          table { width: 100%; border-collapse: collapse; margin-bottom: 15px; table-layout: fixed; }
+          th, td { border: 1px solid #cbd5e1; padding: 8px 10px; font-size: 10pt; word-wrap: break-word; vertical-align: top; }
+          th { background-color: #e2e8f0; font-weight: bold; color: #0f172a; text-align: center; }
+          .bg-light { background-color: #f8fafc; font-weight: bold; color: #334155; }
+          .tag { display: inline-block; background-color: #e0e7ff; color: #3730a3; padding: 2px 6px; border-radius: 4px; font-size: 9pt; font-weight: bold; }
+          .footer-note { font-size: 9pt; color: #94a3b8; text-align: right; margin-top: 20px; }
+        </style>
+      </head>
+      <body>
+        <h1>115學年度 特教學生個案行為輔導與歷程紀錄表</h1>
+        <p class="sub-title">列印日期：${printDate} ｜ 機密個案文件 · 請妥善維護個人隱私資料</p>
+
+        <div class="section-header">壹、個案學生基本資料與輔導資訊</div>
+        <table>
+          <tr>
+            <td class="bg-light" style="width:15%;">座號 / 姓名</td>
+            <td style="width:35%;"><strong>${stu.seatNumber} 號 ${stu.name}</strong></td>
+            <td class="bg-light" style="width:15%;">障礙類別</td>
+            <td style="width:35%;">${stu.category || '一般學生'}</td>
+          </tr>
+          <tr>
+            <td class="bg-light">個管教師</td>
+            <td style="color:#047857; font-weight:bold;">${stu.caseTeacher || '-'}</td>
+            <td class="bg-light">聯絡電話/家長</td>
+            <td>${stu.contact || '-'}</td>
+          </tr>
+          <tr>
+            <td class="bg-light">IEP 行為目標</td>
+            <td colspan="3">${stu.iepGoal || '尚無紀錄'}</td>
+          </tr>
+          <tr>
+            <td class="bg-light">冷靜調節策略</td>
+            <td colspan="3">${stu.calmingStrategies || '尚無紀錄'}</td>
+          </tr>
+          <tr>
+            <td class="bg-light">偏好增強物</td>
+            <td colspan="3">${stu.reinforcers || '尚無紀錄'}</td>
+          </tr>
+        </table>
+
+        <div class="section-header">貳、個案行為與溝通歷程詳細紀錄（共 ${caseRecs.length} 筆）</div>
+      `;
+
+      if (caseRecs.length === 0) {
+        wordHtml += `<p style="text-align:center; color:#94a3b8; padding:20px;">目前尚無登錄之輔導歷程紀錄。</p>`;
+      } else {
+        wordHtml += `
+        <table>
+          <thead>
+            <tr>
+              <th style="width:12%;">日期/時間</th>
+              <th style="width:18%;">事件主題/類型</th>
+              <th style="width:12%;">訪談/對象</th>
+              <th style="width:18%;">前事脈絡(A)與行為(B)</th>
+              <th style="width:16%;">處置(C)與功能(F)</th>
+              <th style="width:24%;">詳細備註與專家建議</th>
+            </tr>
+          </thead>
+          <tbody>
+        `;
+
+        caseRecs.forEach(r => {
+          const typeShow = r.recordType || '輔導';
+          const targetShow = r.targetPerson || r.commTarget || r.interviewTarget || '-';
+          const anteShow = r.antecedentNote || (Array.isArray(r.antecedents) ? r.antecedents.join('、') : '') || '-';
+          const bhShow = r.behaviorNote || (Array.isArray(r.behaviors) ? r.behaviors.join('、') : '') || '-';
+          const conShow = r.consequenceNote || (Array.isArray(r.consequences) ? r.consequences.join('、') : '') || '-';
+          const funcShow = (Array.isArray(r.functionHypothesis) ? r.functionHypothesis.join('、') : r.functionHypothesis) || '-';
+
+          wordHtml += `
+          <tr>
+            <td style="text-align:center;">
+              <strong>${r.date || ''}</strong><br>
+              <span style="font-size:9pt; color:#64748b;">${r.time || ''}</span>
+            </td>
+            <td>
+              <strong>${r.title || '無標題'}</strong><br>
+              <span class="tag">${typeShow}</span>
+            </td>
+            <td style="text-align:center;">${targetShow}</td>
+            <td>
+              <strong>A 前事：</strong>${anteShow}<br>
+              <strong style="color:#b91c1c;">B 行為：</strong>${bhShow}
+            </td>
+            <td>
+              <strong style="color:#047857;">C 處置：</strong>${conShow}<br>
+              <strong style="color:#4338ca;">F 功能：</strong>${funcShow}
+            </td>
+            <td>
+              ${(r.content || '').replace(/\n/g, '<br>')}<br>
+              <span style="color:#047857; font-size:9pt;"><strong>建議:</strong> ${r.attributionOrRecommendation || '按正向行為支持(PBS)輔導'}</span>
+            </td>
+          </tr>
+          `;
+        });
+
+        wordHtml += `
+          </tbody>
+        </table>
+        `;
+      }
+
+      wordHtml += `
+        <div class="footer-note">
+          文件產生系統：115特教生行為事件紀錄系統 ｜ 個管簽章：__________________
+        </div>
+      </body>
+      </html>
+      `;
+
+      // 產生 Blob 檔案並自動觸發下載 .docx 檔
+      const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `115特教個案輔導紀錄_${stu.seatNumber}號_${stu.name}_${todayStr}.docx`;
+      link.click();
+
+      alert(`✅ 已成功另存並下載【${stu.seatNumber}號 ${stu.name}】的特教個案 Word 紀錄表 (.docx)！`);
+    };
+
     const syncAllToGoogleSheet = async () => {
       if (!googleSheetUrl.value.trim()) return alert('請先輸入 Google Apps Script Web App URL 網址！');
       syncStatusMsg.value = '正在批次同步所有紀錄至 Google 試算表...';
@@ -756,7 +915,7 @@ createApp({
 
     const highRiskTimeSlotStats = computed(() => {
       const recs = dashboardRecords.value;
-      let slot1 = { name: '上午第 3、4 节 (10:00~12:00)', count: 0, reason: '接近中午飢餓、精神疲乏、晨間藥效代謝，干擾與逃避最高峰。' };
+      let slot1 = { name: '上午第 3、4 節 (10:00~12:00)', count: 0, reason: '接近中午飢餓、精神疲乏、晨間藥效代謝，干擾與逃避最高峰。' };
       let slot2 = { name: '中午時段與打掃時間 (12:00~14:00)', count: 0, reason: '午休剛過情緒轉換困難；打掃時間屬於非結構化環境，極易發生追逐與衝突。' };
       let slot3 = { name: '下課時間 (各節下課 10 分鐘)', count: 0, reason: '走廊奔跑、嬉戲過度、挑釁與告狀高發期。' };
       let slot4 = { name: '放學前夕 (15:00~16:00)', count: 0, reason: '面臨高壓時間限制 (催繳作文/作業)，容易引爆毀滅性對立。' };
@@ -847,14 +1006,11 @@ createApp({
   if (!sheet) {
     sheet = ss.insertSheet("學生名冊");
   }
-  // 強制設為8欄位表頭
   sheet.getRange(1, 1, 1, 8).setValues([expectedStuHeader]).setBackground("#e0e7ff").setFontWeight("bold");
 }
 
 function doGet(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  
-  // ⭐️ 每次連線無條件確保【學生名冊】第1列表頭具備「個管教師」(第8欄 H1)
   fixStudentSheetHeader();
 
   if (e && e.parameter && e.parameter.action === 'GET_CASE_RECORDS' && e.parameter.studentTab) {
@@ -894,7 +1050,6 @@ function doGet(e) {
       .setMimeType(ContentService.MimeType.JSON);
   }
 
-  // 回傳【學生名冊】資料
   var sheet = ss.getSheetByName("學生名冊");
   var data = sheet.getDataRange().getValues();
   var students = [];
@@ -912,7 +1067,7 @@ function doGet(e) {
         calmingStrategies: String(row[4] || ''),
         reinforcers: String(row[5] || ''),
         contact: String(row[6] || ''),
-        caseTeacher: String(row[7] || '-') // ⭐️ H欄: 個管教師
+        caseTeacher: String(row[7] || '-')
       });
     }
   }
@@ -941,7 +1096,7 @@ function doPost(e) {
       stu.calmingStrategies || '',
       stu.reinforcers || '',
       stu.contact || '',
-      stu.caseTeacher || '-' // ⭐️ 第 8 欄: 個管教師
+      stu.caseTeacher || '-'
     ]);
     return ContentService.createTextOutput(JSON.stringify({result: "success"})).setMimeType(ContentService.MimeType.JSON);
   }
@@ -1185,6 +1340,7 @@ function doPost(e) {
       resetFilters,
       filteredRecords,
       exportCSV,
+      exportStudentCaseToWord, // ⭐️ 匯出特教個案 Word 紀錄表
       selectedStudentForDash,
       dashTotalCount,
       dashPendingCount,

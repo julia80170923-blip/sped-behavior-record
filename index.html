@@ -19,7 +19,7 @@
   <!-- FontAwesome Icons CDN -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <!-- Custom Styles (帶有防快取版本號) -->
-  <link rel="stylesheet" href="styles.css?v=1.0.5">
+  <link rel="stylesheet" href="styles.css?v=1.0.6">
 </head>
 <body class="bg-slate-100 min-h-screen text-slate-800 relative">
   <div id="app">
@@ -521,9 +521,16 @@
             <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
               <i class="fa-solid fa-filter text-indigo-600"></i> 115特教生事務與輔導歷程檢索追蹤
             </h2>
-            <button @click="exportCSV" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow transition flex items-center justify-center gap-1.5 w-full sm:w-auto">
-              <i class="fa-solid fa-file-excel"></i> 匯出查詢結果 (CSV/Excel)
-            </button>
+
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+              <!-- ⭐️ 匯出 Word 按鈕 -->
+              <button @click="exportStudentCaseToWord()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow transition flex items-center justify-center gap-1.5 flex-1 sm:flex-initial">
+                <i class="fa-solid fa-file-word"></i> 📄 匯出個案 Word 紀錄表 (.docx)
+              </button>
+              <button @click="exportCSV" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow transition flex items-center justify-center gap-1.5 flex-1 sm:flex-initial">
+                <i class="fa-solid fa-file-excel"></i> 📊 匯出 CSV/Excel
+              </button>
+            </div>
           </div>
 
           <div>
@@ -660,14 +667,21 @@
             <p class="text-xs text-indigo-200 mt-1">含「行為樣態與頻率統計分析表」與「高風險時段預警」</p>
           </div>
 
-          <div class="flex items-center space-x-2 bg-white/10 p-2 rounded-xl border border-white/20">
-            <label class="text-xs font-bold whitespace-nowrap"><i class="fa-solid fa-filter"></i> 分析對象：</label>
-            <select v-model="selectedStudentForDash" class="bg-white text-slate-900 font-bold px-3 py-1.5 rounded-lg text-xs sm:text-sm focus:outline-none shadow w-full">
-              <option value="ALL">🌐 全班整體總覽 (All Students)</option>
-              <option v-for="s in students" :key="s.id" :value="s.id">
-                👤 {{ s.seatNumber }} 號 {{ s.name }} ({{ s.category }})
-              </option>
-            </select>
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <div class="flex items-center space-x-2 bg-white/10 p-2 rounded-xl border border-white/20">
+              <label class="text-xs font-bold whitespace-nowrap"><i class="fa-solid fa-filter"></i> 分析對象：</label>
+              <select v-model="selectedStudentForDash" class="bg-white text-slate-900 font-bold px-3 py-1.5 rounded-lg text-xs sm:text-sm focus:outline-none shadow w-full">
+                <option value="ALL">🌐 全班整體總覽 (All Students)</option>
+                <option v-for="s in students" :key="s.id" :value="s.id">
+                  👤 {{ s.seatNumber }} 號 {{ s.name }} ({{ s.category }})
+                </option>
+              </select>
+            </div>
+
+            <!-- ⭐️ 儀表板匯出 Word 按鈕 -->
+            <button @click="exportStudentCaseToWord()" class="bg-blue-500 hover:bg-blue-400 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl border border-blue-300 shadow transition flex items-center justify-center gap-1.5 shrink-0">
+              <i class="fa-solid fa-file-word"></i> 📄 匯出個案 Word 檔 (.docx)
+            </button>
           </div>
         </div>
 
@@ -987,7 +1001,7 @@
 
   </div>
 
-  <!-- 系統核心 Vue 腳本 (帶有防快取版本號 v=1.0.5) -->
-  <script src="app.js?v=1.0.5"></script>
+  <!-- 系統核心 Vue 腳本 (帶有防快取版本號 v=1.0.6) -->
+  <script src="app.js?v=1.0.6"></script>
 </body>
 </html>
