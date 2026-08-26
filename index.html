@@ -19,7 +19,7 @@
   <!-- FontAwesome Icons CDN -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <!-- Custom Styles (帶有防快取版本號) -->
-  <link rel="stylesheet" href="styles.css?v=1.0.7">
+  <link rel="stylesheet" href="styles.css?v=1.0.8">
 </head>
 <body class="bg-slate-100 min-h-screen text-slate-800 relative">
   <div id="app">
@@ -525,7 +525,7 @@
             <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
               <!-- ⭐️ 匯出 Word (.doc) 按鈕 -->
               <button @click="exportStudentCaseToWord()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow transition flex items-center justify-center gap-1.5 flex-1 sm:flex-initial">
-                <i class="fa-solid fa-file-word"></i> 📄 匯出個案 Word 檔 (.doc)
+                <i class="fa-solid fa-file-word"></i> 📄 匯出個案 Word 檔 (A4橫向.doc)
               </button>
               <button @click="exportCSV" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow transition flex items-center justify-center gap-1.5 flex-1 sm:flex-initial">
                 <i class="fa-solid fa-file-excel"></i> 📊 匯出 CSV/Excel
@@ -680,7 +680,7 @@
 
             <!-- ⭐️ 儀表板匯出 Word (.doc) 按鈕 -->
             <button @click="exportStudentCaseToWord()" class="bg-blue-500 hover:bg-blue-400 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl border border-blue-300 shadow transition flex items-center justify-center gap-1.5 shrink-0">
-              <i class="fa-solid fa-file-word"></i> 📄 匯出個案 Word 檔 (.doc)
+              <i class="fa-solid fa-file-word"></i> 📄 匯出個案 Word 檔 (A4橫向.doc)
             </button>
           </div>
         </div>
@@ -1001,7 +1001,7 @@
 
   </div>
 
-  <!-- 系統核心 Vue 腳本 (帶有防快取版本號 v=1.0.7) -->
-  <script src="app.js?v=1.0.7"></script>
+  <!-- 系統核心 Vue 腳本 (帶有防快取版本號 v=1.0.8) -->
+  <script src="app.js?v=1.0.8"></script>
 </body>
 </html>
