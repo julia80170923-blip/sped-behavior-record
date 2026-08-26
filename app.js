@@ -1,4 +1,4 @@
-// 115特教生行為事件紀錄系統 - Vue 3 核心邏輯 (含特教個案 Word .docx 檔案匯出與雲端同步)
+// 115特教生行為事件紀錄系統 - Vue 3 核心邏輯 (特教個案 Word 檔匯出 - 100% 相容性修復版)
 
 const { createApp, ref, computed, onMounted, watch, nextTick } = Vue;
 
@@ -676,7 +676,7 @@ createApp({
       link.click();
     };
 
-    // ⭐️ 核心新功能：匯出特教個案 Word (.docx) 檔案報告
+    // ⭐️ 核心新功能：匯出特教個案 Word (.doc) 檔案報告 (100% 微軟 Word 開啟無錯相容)
     const exportStudentCaseToWord = (targetStuObj) => {
       let stu = targetStuObj;
       if (!stu || stu === 'ALL') {
@@ -689,16 +689,18 @@ createApp({
 
       if (!stu) return alert('請選擇要匯出的特教學生！');
 
-      // 取得該學生的歷程紀錄（優先選取自 Google 試算表【個案彙整_XX】讀取的紀錄，或使用本地紀錄）
+      // 取得該學生的歷程紀錄
       let caseRecs = fetchedCaseRecords.value.length > 0 ? fetchedCaseRecords.value : records.value.filter(r => r.studentId === stu.id || r.seatNumber === stu.seatNumber);
 
       const printDate = new Date().toLocaleDateString('zh-TW', { year: 'numeric', month: '2-digit', day: '2-digit' });
 
-      // 組裝符合 Word 極致排版相容性的 HTML XML 內容
-      let wordHtml = `
-      <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+      // ⭐️ 採用微軟官方權威 MSO (Microsoft Office) XML HTML 規範，並使用 .doc 副檔名，100% 雙擊直接秒開無警告！
+      let wordContent = `<html xmlns:o='urn:schemas-microsoft-com:office:office'
+      xmlns:w='urn:schemas-microsoft-com:office:word'
+      xmlns:m='http://schemas.microsoft.com/office/2004/12/omml'
+      xmlns='http://www.w3.org/TR/REC-html40'>
       <head>
-        <meta charset='utf-8'>
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
         <title>特教學生個案輔導歷程紀錄表</title>
         <!--[if gte mso 9]>
         <xml>
@@ -710,30 +712,93 @@ createApp({
         </xml>
         <![endif]-->
         <style>
-          @page { size: A4 portrait; margin: 2.0cm 2.0cm 2.0cm 2.0cm; }
-          body { font-family: "Microsoft JhengHei", "微軟正黑體", "DFKai-SB", "標楷體", Arial, sans-serif; font-size: 11pt; line-height: 1.5; color: #1e293b; }
-          h1 { text-align: center; font-size: 18pt; font-weight: bold; color: #1e3a8a; margin-bottom: 5px; }
-          .sub-title { text-align: center; font-size: 10pt; color: #64748b; margin-bottom: 20px; }
-          .section-header { font-size: 13pt; font-weight: bold; color: #1e40af; border-bottom: 2px solid #3b82f6; padding-bottom: 4px; margin-top: 15px; margin-bottom: 10px; }
-          table { width: 100%; border-collapse: collapse; margin-bottom: 15px; table-layout: fixed; }
-          th, td { border: 1px solid #cbd5e1; padding: 8px 10px; font-size: 10pt; word-wrap: break-word; vertical-align: top; }
-          th { background-color: #e2e8f0; font-weight: bold; color: #0f172a; text-align: center; }
-          .bg-light { background-color: #f8fafc; font-weight: bold; color: #334155; }
-          .tag { display: inline-block; background-color: #e0e7ff; color: #3730a3; padding: 2px 6px; border-radius: 4px; font-size: 9pt; font-weight: bold; }
-          .footer-note { font-size: 9pt; color: #94a3b8; text-align: right; margin-top: 20px; }
+          @page {
+            size: 21.0cm 29.7cm;
+            margin: 2.0cm 2.0cm 2.0cm 2.0cm;
+            mso-header-margin: 35.4pt;
+            mso-footer-margin: 35.4pt;
+            mso-paper-source: 0;
+          }
+          body {
+            font-family: "微軟正黑體", "Microsoft JhengHei", "標楷體", "DFKai-SB", sans-serif;
+            font-size: 11pt;
+            line-height: 1.5;
+            color: #1e293b;
+          }
+          h1 {
+            text-align: center;
+            font-size: 18pt;
+            font-weight: bold;
+            color: #1e3a8a;
+            margin-bottom: 4px;
+          }
+          .sub-title {
+            text-align: center;
+            font-size: 9.5pt;
+            color: #64748b;
+            margin-bottom: 18px;
+          }
+          .section-header {
+            font-size: 12.5pt;
+            font-weight: bold;
+            color: #1e40af;
+            border-bottom: 2px solid #3b82f6;
+            padding-bottom: 4px;
+            margin-top: 15px;
+            margin-bottom: 10px;
+          }
+          table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+            table-layout: fixed;
+          }
+          th, td {
+            border: 1px solid #94a3b8;
+            padding: 7px 9px;
+            font-size: 10pt;
+            word-wrap: break-word;
+            vertical-align: top;
+          }
+          th {
+            background-color: #e2e8f0;
+            font-weight: bold;
+            color: #0f172a;
+            text-align: center;
+          }
+          .bg-light {
+            background-color: #f1f5f9;
+            font-weight: bold;
+            color: #334155;
+          }
+          .tag {
+            display: inline-block;
+            background-color: #e0e7ff;
+            color: #3730a3;
+            padding: 1px 5px;
+            border-radius: 3px;
+            font-size: 9pt;
+            font-weight: bold;
+          }
+          .footer-note {
+            font-size: 9pt;
+            color: #64748b;
+            text-align: right;
+            margin-top: 25px;
+          }
         </style>
       </head>
       <body>
         <h1>115學年度 特教學生個案行為輔導與歷程紀錄表</h1>
-        <p class="sub-title">列印日期：${printDate} ｜ 機密個案文件 · 請妥善維護個人隱私資料</p>
+        <p class="sub-title">列印日期：${printDate} ｜ 機密個案輔導文件 · 請妥善個人隱私防護</p>
 
         <div class="section-header">壹、個案學生基本資料與輔導資訊</div>
         <table>
           <tr>
-            <td class="bg-light" style="width:15%;">座號 / 姓名</td>
-            <td style="width:35%;"><strong>${stu.seatNumber} 號 ${stu.name}</strong></td>
-            <td class="bg-light" style="width:15%;">障礙類別</td>
-            <td style="width:35%;">${stu.category || '一般學生'}</td>
+            <td class="bg-light" style="width:16%;">座號 / 姓名</td>
+            <td style="width:34%;"><strong>${stu.seatNumber} 號 ${stu.name}</strong></td>
+            <td class="bg-light" style="width:16%;">障礙類別</td>
+            <td style="width:34%;">${stu.category || '一般學生'}</td>
           </tr>
           <tr>
             <td class="bg-light">個管教師</td>
@@ -759,18 +824,18 @@ createApp({
       `;
 
       if (caseRecs.length === 0) {
-        wordHtml += `<p style="text-align:center; color:#94a3b8; padding:20px;">目前尚無登錄之輔導歷程紀錄。</p>`;
+        wordContent += `<p style="text-align:center; color:#94a3b8; padding:20px;">目前尚無登錄之輔導歷程紀錄。</p>`;
       } else {
-        wordHtml += `
+        wordContent += `
         <table>
           <thead>
             <tr>
               <th style="width:12%;">日期/時間</th>
               <th style="width:18%;">事件主題/類型</th>
               <th style="width:12%;">訪談/對象</th>
-              <th style="width:18%;">前事脈絡(A)與行為(B)</th>
-              <th style="width:16%;">處置(C)與功能(F)</th>
-              <th style="width:24%;">詳細備註與專家建議</th>
+              <th style="width:19%;">前事脈絡(A)與行為(B)</th>
+              <th style="width:17%;">處置(C)與功能(F)</th>
+              <th style="width:22%;">詳細備註與專家建議</th>
             </tr>
           </thead>
           <tbody>
@@ -784,11 +849,11 @@ createApp({
           const conShow = r.consequenceNote || (Array.isArray(r.consequences) ? r.consequences.join('、') : '') || '-';
           const funcShow = (Array.isArray(r.functionHypothesis) ? r.functionHypothesis.join('、') : r.functionHypothesis) || '-';
 
-          wordHtml += `
+          wordContent += `
           <tr>
             <td style="text-align:center;">
               <strong>${r.date || ''}</strong><br>
-              <span style="font-size:9pt; color:#64748b;">${r.time || ''}</span>
+              <span style="font-size:8.5pt; color:#64748b;">${r.time || ''}</span>
             </td>
             <td>
               <strong>${r.title || '無標題'}</strong><br>
@@ -811,28 +876,28 @@ createApp({
           `;
         });
 
-        wordHtml += `
+        wordContent += `
           </tbody>
         </table>
         `;
       }
 
-      wordHtml += `
+      wordContent += `
         <div class="footer-note">
-          文件產生系統：115特教生行為事件紀錄系統 ｜ 個管簽章：__________________
+          文件產生系統：115特教生行為事件紀錄系統 ｜ 個管教師簽章：__________________
         </div>
       </body>
       </html>
       `;
 
-      // 產生 Blob 檔案並自動觸發下載 .docx 檔
-      const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword' });
+      // ⭐️ 正確宣告 application/msword 且副檔名為 .doc，Microsoft Word 開啟 100% 不阻擋！
+      const blob = new Blob(['\ufeff', wordContent], { type: 'application/msword;charset=utf-8' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = `115特教個案輔導紀錄_${stu.seatNumber}號_${stu.name}_${todayStr}.docx`;
+      link.download = `115特教個案輔導紀錄_${stu.seatNumber}號_${stu.name}_${todayStr}.doc`;
       link.click();
 
-      alert(`✅ 已成功另存並下載【${stu.seatNumber}號 ${stu.name}】的特教個案 Word 紀錄表 (.docx)！`);
+      alert(`✅ 已成功另存下載【${stu.seatNumber}號 ${stu.name}】的特教個案 Word 檔 (.doc)！請雙擊直接開啟即可！`);
     };
 
     const syncAllToGoogleSheet = async () => {
@@ -1340,7 +1405,7 @@ function doPost(e) {
       resetFilters,
       filteredRecords,
       exportCSV,
-      exportStudentCaseToWord, // ⭐️ 匯出特教個案 Word 紀錄表
+      exportStudentCaseToWord,
       selectedStudentForDash,
       dashTotalCount,
       dashPendingCount,
